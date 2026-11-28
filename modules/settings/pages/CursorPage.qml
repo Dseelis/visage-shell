@@ -16,20 +16,6 @@ ColumnLayout {
 
     Component.onCompleted: job.start(["cursor-theme"])
 
-    VisageComboBox {
-        Layout.fillWidth: true
-        Accessible.name: Language.text("Тема курсора")
-        model: [Language.text("Системный"), "Bibata Modern Ice"]
-        currentIndex: root.state?.theme === "bibata" ? 1 : 0
-        enabled: !!root.state && !root.busy
-        onActivated: index => {
-            // Keep showing the applied theme during installation or a failed change.
-            currentIndex = Qt.binding(() => root.state?.theme === "bibata" ? 1 : 0);
-            root.error = "";
-            job.start(["cursor-theme", index === 1 ? "bibata" : "system"]);
-        }
-    }
-
     RowLayout {
         Layout.fillWidth: true
         SettingText {
@@ -70,9 +56,77 @@ ColumnLayout {
         color: root.error ? Theme.error : Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize.md
-        text: root.error || (installer.running ? Language.text("Установка Bibata в терминале…")
-            : job.running ? Language.text("Загрузка…") : root.state && !root.state.installed
-            ? Language.text("Bibata Modern Ice установится из AUR при выборе.") : "")
+        text: root.error || (installer.running ? Language.text("Установка Bibata в терминале…") : job.running ? Language.text("Загрузка…") : root.state && !root.state.installed ? Language.text("Bibata Modern Ice установится из AUR при выборе.") : "")
+    }
+
+    SettingText {
+        text: Language.text("Тема курсора")
+        color: Theme.textPrimary
+        font.weight: Font.DemiBold
+    }
+
+    Repeater {
+        model: root.state?.themes ?? []
+
+        SettingButton {
+            id: choice
+            required property var modelData
+
+            Layout.fillWidth: true
+            implicitHeight: 50
+            cornerRadius: Theme.radius.md
+            text: modelData.id === "system" ? Language.text("Системный") : modelData.id.startsWith("Bibata-") ? modelData.id.replace(/-/g, " ") : modelData.id
+            selected: root.state?.theme === modelData.id
+            enabled: !root.busy
+            Accessible.description: selected ? Language.text("Применена") : ""
+
+            onClicked: {
+                root.error = "";
+                job.start(modelData.id === "system" ? ["cursor-theme", "system"] : ["cursor-theme", "select", modelData.id]);
+            }
+
+            contentItem: RowLayout {
+                Text {
+                    Layout.fillWidth: true
+                    text: choice.text
+                    color: choice.ink
+                    font: choice.font
+                    elide: Text.ElideRight
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 105
+                    Layout.preferredHeight: 36
+                    visible: choice.modelData.preview.some(url => !!url)
+                    radius: Theme.radius.sm
+                    color: "#92929a"
+
+                    RowLayout {
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Repeater {
+                            model: choice.modelData.preview
+                            Image {
+                                required property string modelData
+                                Layout.preferredWidth: 28
+                                Layout.preferredHeight: 28
+                                source: modelData
+                                fillMode: Image.PreserveAspectFit
+                                smooth: false
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    Layout.preferredWidth: 18
+                    text: choice.selected ? "✓" : ""
+                    color: choice.ink
+                    font: choice.font
+                }
+            }
+        }
     }
 
     DesktopSettingsJob {
