@@ -5,6 +5,7 @@ const messages = {
     "Звуки": {"en": "Sounds", "uk": "Звуки"},
     "Стандартные звуки": {"en": "Default sounds", "uk": "Стандартні звуки"},
     "Проверьте адрес репозитория и доступ к нему в GitHub.": {"en": "Check the repository address and your GitHub access.", "uk": "Перевірте адресу репозиторію та доступ до нього в GitHub."},
+    "Проверьте доступ к репозиторию Visage Shell в GitHub.": {"en": "Check your access to the Visage Shell repository on GitHub.", "uk": "Перевірте доступ до репозиторію Visage Shell на GitHub."},
     "Картинки Fastfetch": {"en": "Fastfetch images", "uk": "Зображення Fastfetch"},
     "Выбрать картинку Fastfetch": {"en": "Choose a Fastfetch image", "uk": "Вибрати зображення Fastfetch"},
     "Выбрать свою картинку": {"en": "Choose your own image", "uk": "Вибрати власне зображення"},

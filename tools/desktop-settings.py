@@ -617,11 +617,16 @@ def version_key(label):
             int(revision or 0))
 
 
-def check_updates(repository, current):
+UPDATE_REPOSITORY = "Dseelis/visage-shell"
+
+
+def check_updates(current, legacy_current=None):
     from urllib.request import Request, urlopen
 
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}", repository):
-        raise ValueError("Укажите репозиторий GitHub в формате владелец/проект")
+    # Older shells sent the configured repository before the installed version.
+    if legacy_current is not None:
+        current = legacy_current
+    repository = UPDATE_REPOSITORY
     from urllib.error import HTTPError
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "Visage-Shell"}
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
@@ -643,7 +648,7 @@ def check_updates(repository, current):
             releases = json.load(reply)
     except HTTPError as error:
         if error.code in (401, 404):
-            raise RuntimeError("Проверьте адрес репозитория и доступ к нему в GitHub.") from None
+            raise RuntimeError("Проверьте доступ к репозиторию Visage Shell в GitHub.") from None
         raise
     versions = [(key, release["tag_name"], release) for release in releases
                 if not release.get("draft") and (key := version_key(release.get("tag_name", "")))]
