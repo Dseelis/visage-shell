@@ -1,0 +1,238 @@
+"""Adapt AngelOS's niri-game-mode to Visage Shell and stock Niri."""
+
+import fcntl
+import json
+import os
+import runpy
+import signal
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from gi.repository import GLib, GLibUnix
+
+INACTIVE = "// Managed by Visage Shell's niri-game-mode.\n"
+EFFECTS_OFF = INACTIVE + """\
+animations { off; }
+
+window-rule {
+    opacity 1.0
+    geometry-corner-radius 0
+    clip-to-geometry false
+    background-effect {
+        blur false
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^(quickshell|visage-)"
+    background-effect {
+        blur false
+        xray false
+    }
+}
+"""
+
+
+class Windows:
+    def __init__(self):
+        self.windows = {}
+        self.workspaces = {}
+        self.outputs = {}
+        self.overview = False
+
+    def feed(self, name, event):
+        if name == "WindowsChanged":
+            self.windows = {window["id"]: window for window in event["windows"]}
+        elif name == "WindowOpenedOrChanged":
+            window = event["window"]
+            self.windows[window["id"]] = window
+        elif name == "WindowClosed":
+            self.windows.pop(event["id"], None)
+        elif name == "WindowLayoutsChanged":
+            for identifier, layout in event["changes"]:
+                if identifier in self.windows:
+                    self.windows[identifier]["layout"] = layout
+        elif name == "WorkspacesChanged":
+            self.workspaces = {workspace["id"]: workspace for workspace in event["workspaces"]}
+        elif name == "WorkspaceActivated" and event["id"] in self.workspaces:
+            output = self.workspaces[event["id"]]["output"]
+            for workspace in self.workspaces.values():
+                if workspace["output"] == output:
+                    workspace["is_active"] = workspace["id"] == event["id"]
+        elif name == "WorkspaceActiveWindowChanged" and event["workspace_id"] in self.workspaces:
+            self.workspaces[event["workspace_id"]]["active_window_id"] = event["active_window_id"]
+        elif name == "OverviewOpenedOrClosed":
+            self.overview = event["is_open"]
+        else:
+            return False
+        return True
+
+    def fullscreen(self):
+        if self.overview:
+            return False
+        for workspace in self.workspaces.values():
+            if not workspace["is_active"]:
+                continue
+            window = self.windows.get(workspace.get("active_window_id"), {})
+            logical = self.outputs.get(workspace["output"], {}).get("logical")
+            size = (window.get("layout") or {}).get("tile_size")
+            if (logical and size and abs(size[0] - logical["width"]) <= 2
+                    and abs(size[1] - logical["height"]) <= 2):
+                return True
+        return False
+
+
+class GameMode:
+    def __init__(self, socket_path, desktop):
+        self.socket_path = socket_path
+        self.desktop = desktop
+        self.config = desktop["NIRI"]
+        self.include = self.config.with_name("visage-game-mode.kdl")
+        self.marker = f'include "{self.include.name}"'
+        self.enabled = self.marker in self.config.read_text() if self.config.is_file() else False
+        self.windows = Windows()
+        self.connection = None
+        self.stream_source = self.reconnect_source = 0
+        self.buffer = b""
+        self.effects = False
+        self.effects_timer = 0
+
+    def start(self):
+        if self.enabled:
+            self.apply_effects(False)
+            self.connect()
+
+    def connect(self):
+        self.reconnect_source = 0
+        self.connection = socket.socket(socket.AF_UNIX)
+        try:
+            self.connection.settimeout(1)
+            self.connection.connect(self.socket_path)
+            self.connection.sendall(b'"EventStream"\n')
+            self.connection.setblocking(False)
+        except OSError as error:
+            print(f"niri-game-mode: {error}", file=sys.stderr, flush=True)
+            self.disconnect()
+            self.reconnect_source = GLib.timeout_add_seconds(2, self.connect)
+            return GLib.SOURCE_REMOVE
+        self.stream_source = GLibUnix.fd_add_full(
+            GLib.PRIORITY_DEFAULT, self.connection.fileno(),
+            GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR, self.read_events, None,
+        )
+        return GLib.SOURCE_REMOVE
+
+    def disconnect(self):
+        for attribute in ("stream_source", "reconnect_source", "effects_timer"):
+            source = getattr(self, attribute)
+            if source:
+                GLib.source_remove(source)
+                setattr(self, attribute, 0)
+        if self.connection is not None:
+            self.connection.close()
+            self.connection = None
+        self.buffer = b""
+        self.windows = Windows()
+
+    def stop(self):
+        self.disconnect()
+        if self.enabled:
+            self.apply_effects(False)
+
+    def read_events(self, _fd, condition, _data):
+        try:
+            chunk = self.connection.recv(65536) if condition & GLib.IO_IN else b""
+        except BlockingIOError:
+            return GLib.SOURCE_CONTINUE
+        except OSError:
+            chunk = b""
+        if not chunk:
+            self.stream_source = 0
+            self.stop()
+            self.reconnect_source = GLib.timeout_add_seconds(2, self.connect)
+            return GLib.SOURCE_REMOVE
+
+        *lines, self.buffer = (self.buffer + chunk).split(b"\n")
+        refresh_outputs = False
+        changed = False
+        for line in lines:
+            event = json.loads(line)
+            name, body = next(iter(event.items()))
+            changed |= self.windows.feed(name, body)
+            refresh_outputs |= name in ("ConfigLoaded", "WorkspacesChanged")
+        if refresh_outputs:
+            try:
+                self.windows.outputs = json.loads(
+                    self.desktop["run"]("niri", "msg", "--json", "outputs"))
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                print(f"niri-game-mode: {error}", file=sys.stderr, flush=True)
+        if changed or refresh_outputs:
+            self.schedule_effects(self.windows.fullscreen())
+        return GLib.SOURCE_CONTINUE
+
+    def schedule_effects(self, active):
+        if active == self.effects:
+            if self.effects_timer:
+                GLib.source_remove(self.effects_timer)
+                self.effects_timer = 0
+        elif not self.effects_timer:
+            def apply():
+                self.effects_timer = 0
+                self.apply_effects(active)
+                return GLib.SOURCE_REMOVE
+
+            self.effects_timer = GLib.timeout_add(300 if active else 600, apply)
+
+    def apply_effects(self, active):
+        self.effects = active
+        content = EFFECTS_OFF if active else INACTIVE
+        try:
+            if self.include.is_file() and self.include.read_text() == content:
+                return
+            config = self.config.read_text()
+            if self.marker in config:
+                self.desktop["write_niri_include"](self.include, config, content)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            print(f"niri-game-mode: {error}", file=sys.stderr, flush=True)
+
+
+def main():
+    socket_path = os.environ.get("NIRI_SOCKET")
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if not socket_path or not runtime:
+        return
+    desktop = runpy.run_path(str(Path(__file__).with_name("desktop-settings.py")))
+    game_mode = GameMode(socket_path, desktop)
+    if not game_mode.enabled:
+        return
+
+    with (Path(runtime) / "visage-game-mode.lock").open("a") as lock:
+        deadline = time.monotonic() + 2
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    return
+                time.sleep(0.05)
+        loop = GLib.MainLoop()
+
+        def stop(_data):
+            loop.quit()
+            return GLib.SOURCE_REMOVE
+
+        for signum in (signal.SIGTERM, signal.SIGINT):
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signum, stop, None)
+        try:
+            game_mode.start()
+            loop.run()
+        finally:
+            game_mode.stop()
+
+
+if __name__ == "__main__":
+    main()

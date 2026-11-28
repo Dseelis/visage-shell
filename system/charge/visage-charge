@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+"""Privileged battery threshold reconciliation. Only writes battery threshold attributes."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+STATE = Path("/var/lib/visage-core/charge-limit")
+
+
+def validated(raw):
+    if not raw.isascii() or not raw.isdecimal() or not 1 <= int(raw) <= 100:
+        raise ValueError("Charge limit must be between 1 and 100")
+    return int(raw)
+
+
+def apply(value):
+    targets = sorted(Path("/sys/class/power_supply").glob("*/charge_control_end_threshold"))
+    for target in targets:
+        if (target.parent / "type").read_text().strip() != "Battery":
+            continue
+        if int(target.read_text()) != value:
+            target.write_text(f"{value}\n")
+        if int(target.read_text()) != value:
+            raise RuntimeError(f"{target.parent.name} did not retain the requested threshold")
+        return
+    raise RuntimeError("No battery charge threshold is available")
+
+
+def save(value):
+    STATE.parent.mkdir(mode=0o755, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=STATE.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(f"{value}\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.fchmod(stream.fileno(), 0o644)
+            temporary.replace(STATE)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    try:
+        if len(sys.argv) == 2:
+            value = validated(sys.argv[1])
+            apply(value)
+            save(value)
+        elif len(sys.argv) == 1 and STATE.is_file():
+            apply(validated(STATE.read_text().strip()))
+        elif len(sys.argv) != 1:
+            raise ValueError("Expected one numeric charge limit")
+    except (OSError, RuntimeError, ValueError) as error:
+        sys.exit(str(error))

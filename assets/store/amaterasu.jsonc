@@ -1,0 +1,11 @@
+{
+    "logo": {
+        "type": "data",
+        "source": "$1  ┌──────┐\n$1  │ 天照 │\n$1  └──────┘",
+        "color": { "1": "#E49A82" },
+        "padding": { "right": 3 }
+    },
+    "display": { "color": { "keys": "#E49A82" } },
+    "modules": ["title", "separator", "os", "host", "kernel", "uptime", "wm",
+        "terminal", "cpu", "gpu", "memory", "battery", "break", "colors"]
+}

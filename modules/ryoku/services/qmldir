@@ -1,0 +1,8 @@
+singleton Config Config.qml
+singleton Weather Weather.qml
+singleton I18n I18n.qml
+singleton Holidays Holidays.qml
+singleton Events Events.qml
+singleton Sysinfo Sysinfo.qml
+singleton StatsFeed StatsFeed.qml
+singleton Battery Battery.qml

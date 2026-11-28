@@ -1,0 +1,100 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.core.config
+import qs.core.services
+import qs.core.theme
+import qs.core.utils
+
+ColumnLayout {
+    id: root
+
+    property string query: ""
+    readonly property string lyricsTitle: Language.text("Лирика в баре")
+    readonly property string lyricsDescription: Language.text("Синхронный текст песни в панели. Для поиска онлайн Visage отправляет в LRCLIB название, исполнителя, альбом и длительность трека.")
+    readonly property bool showLyrics: [lyricsTitle, lyricsDescription, "lyrics lrc музыка пісні"]
+        .some(value => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+    property var installed: []
+    property string error: ""
+    readonly property bool loading: job.running
+    readonly property var filtered: {
+        const term = query.trim().toLocaleLowerCase();
+        return installed.filter(entry => [entry.name, entry.version, ...entry.permissions]
+            .some(value => value.toLocaleLowerCase().includes(term)));
+    }
+
+    function refresh() {
+        error = "";
+        job.start(["extensions"]);
+    }
+
+    Component.onCompleted: refresh()
+
+    DesktopSettingsJob {
+        id: job
+        script: ""
+        onSucceeded: result => root.installed = result
+        onFailed: message => root.error = message
+    }
+
+    Rectangle {
+        visible: root.showLyrics
+        Layout.fillWidth: true
+        implicitHeight: lyricsDetails.implicitHeight + 20
+        radius: Theme.radius.md
+        color: Theme.surfaceVariant
+
+        RowLayout {
+            id: lyricsDetails
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 10 }
+            spacing: Theme.spacing.md
+            ColumnLayout {
+                Layout.fillWidth: true
+                SettingText {
+                    text: root.lyricsTitle
+                    color: Theme.textPrimary
+                    font.weight: Font.DemiBold
+                }
+                SettingText { text: root.lyricsDescription }
+            }
+            VisageSwitch {
+                checked: BarLyricsService.enabled
+                Accessible.name: root.lyricsTitle
+                onToggled: Config.appearance.set("bar.lyricsEnabled", checked)
+            }
+        }
+    }
+
+    SettingText { visible: root.filtered.length > 0; text: Language.text("Запуск внешних расширений недоступен до подключения песочницы.") }
+
+    SettingText {
+        visible: !!text
+        text: root.error || (root.loading ? Language.text("Загрузка…")
+            : !root.showLyrics && !root.filtered.length ? Language.text("Ничего не найдено") : "")
+        color: root.error ? Theme.error : Theme.textSecondary
+    }
+
+    Repeater {
+        model: root.filtered
+        Rectangle {
+            required property var modelData
+            Layout.fillWidth: true
+            implicitHeight: details.implicitHeight + 20
+            radius: Theme.radius.md
+            color: Theme.surfaceVariant
+
+            ColumnLayout {
+                id: details
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
+                SettingText {
+                    text: [modelData.name, modelData.version].filter(Boolean).join(" · ")
+                    color: Theme.textPrimary
+                    font.weight: Font.DemiBold
+                }
+                SettingText {
+                    visible: !!text
+                    text: modelData.permissions.join(", ")
+                }
+            }
+        }
+    }
+}

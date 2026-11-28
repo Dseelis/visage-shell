@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Visage Store
+Comment=Download themes for Fastfetch and SDDM
+Comment[ru]=Скачать темы для Fastfetch и SDDM
+Comment[uk]=Завантажити теми для Fastfetch і SDDM
+Exec=quickshell ipc call shell openSettings store
+Icon=system-software-install
+Categories=Settings;DesktopSettings;
+Terminal=false

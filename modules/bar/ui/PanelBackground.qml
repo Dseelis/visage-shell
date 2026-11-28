@@ -1,0 +1,41 @@
+import QtQuick
+import QtQuick.Shapes
+import qs.core.theme
+
+Item {
+    id: root
+    required property string style
+    required property bool atBottom
+    required property real cornerRadius
+    readonly property real curve: Math.max(0, Math.min(cornerRadius, height / 2, width / 6))
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.style !== "flare"
+        color: Theme.surface
+        radius: root.style === "flat" ? 0 : root.curve
+        topLeftRadius: root.style === "inner" && !root.atBottom ? 0 : radius
+        topRightRadius: topLeftRadius
+        bottomLeftRadius: root.style === "inner" && root.atBottom ? 0 : radius
+        bottomRightRadius: bottomLeftRadius
+    }
+
+    Shape {
+        anchors.fill: parent
+        visible: root.style === "flare"
+        transform: Scale { origin.y: root.height / 2; yScale: root.atBottom ? -1 : 1 }
+
+        ShapePath {
+            strokeWidth: -1
+            fillColor: Theme.surface
+            startX: 0
+            startY: 0
+            PathLine { x: root.width; y: 0 }
+            PathQuad { controlX: root.width - root.curve; controlY: 0; x: root.width - root.curve; y: root.height / 2 }
+            PathQuad { controlX: root.width - root.curve; controlY: root.height; x: root.width - 2 * root.curve; y: root.height }
+            PathLine { x: 2 * root.curve; y: root.height }
+            PathQuad { controlX: root.curve; controlY: root.height; x: root.curve; y: root.height / 2 }
+            PathQuad { controlX: root.curve; controlY: 0; x: 0; y: 0 }
+        }
+    }
+}

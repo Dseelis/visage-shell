@@ -1,0 +1,11 @@
+[Unit]
+Description=Visage Core desktop services
+PartOf=graphical-session.target
+ConditionEnvironment=NIRI_SOCKET
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/libexec/visage-core
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=5s

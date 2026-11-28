@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep the configured Visage Core charge limit after firmware resets
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=30s
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

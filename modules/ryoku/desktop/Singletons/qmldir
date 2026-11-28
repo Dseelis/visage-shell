@@ -1,0 +1,6 @@
+singleton Config Config.qml
+singleton Now Now.qml
+singleton Scheme Scheme.qml
+singleton Theme Theme.qml
+singleton Performance Performance.qml
+singleton TimeFormat TimeFormat.qml
