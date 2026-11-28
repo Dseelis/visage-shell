@@ -12,6 +12,7 @@ OverlayWindow {
     id: root
 
     signal widgetEditorRequested()
+    signal setupRequested()
 
     property string activePage: "overview"
     property string storeCategory: "fastfetch"
@@ -297,7 +298,11 @@ OverlayWindow {
                                 contentWidth: width
                                 contentHeight: page.implicitHeight + 36
                                 clip: true
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: ScrollBar {
+                                    topPadding: 6
+                                    bottomPadding: 6
+                                    rightPadding: 6
+                                }
 
                                 Loader {
                                     id: page
@@ -309,6 +314,7 @@ OverlayWindow {
                                 Connections {
                                     target: page.item
                                     ignoreUnknownSignals: true
+                                    function onSetupRequested() { root.setupRequested(); }
                                     function onOpenPage(id) { root.navigate(id); }
                                     function onWidgetEditorRequested() { root.widgetEditorRequested(); }
                                     function onCategoryRequested(category) { root.storeCategory = category; }

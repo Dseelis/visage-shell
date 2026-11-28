@@ -1,0 +1,23 @@
+// Visage desktop: {"mouse": ["flat", 0, 0], "layout": [10, 0, 1, 30, 10, 4, 6], "layoutExtra": ["always", 50, 100]}
+input {
+    mouse {
+        accel-profile "flat"
+        accel-speed 0.00
+    }
+}
+layout {
+    gaps 10
+    center-focused-column "always"
+    default-column-width { proportion 0.50; }
+    border { off; width 1; }
+    shadow { on; softness 30; }
+    focus-ring { on; width 4; }
+}
+animations { slowdown 1.00; }
+window-rule { geometry-corner-radius 10; clip-to-geometry true; }
+workspace "visage-1" {}
+workspace "visage-2" {}
+workspace "visage-3" {}
+workspace "visage-4" {}
+workspace "visage-5" {}
+workspace "visage-6" {}

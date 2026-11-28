@@ -13,6 +13,12 @@ xkbcli, Pillow, GSettings и GTK-бэкенд XDG Desktop Portal. Для наз�
 
 ## Интеграция с Niri
 
+Если сохраняете собственный конфиг при установке, добавьте в него запуск оболочки.
+
+```kdl
+spawn-at-startup "quickshell" "-n"
+```
+
 Подключите в конце `~/.config/niri/config.kdl`:
 
 ```kdl

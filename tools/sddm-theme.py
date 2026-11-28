@@ -2,10 +2,12 @@
 
 from pathlib import Path
 import configparser
+import os
 import re
 import runpy
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 
@@ -114,3 +116,27 @@ def apply(key, target, terminal=False):
     if not installed or installed != selected_theme() or active_key() != key:
         raise RuntimeError("SDDM не сохранил выбор темы.")
     return {"activeSddm": key}
+
+
+def install_default():
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    key = "ryo-sddm-pixel-sakura"
+    target = data / "visage-store/sddm" / key
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+        stage = Path(temporary) / "pixel-sakura"
+        shutil.copytree(ROOT / "assets/store/pixel-sakura", stage)
+        result = apply(key, stage, terminal=True)
+        if not target.exists():
+            stage.replace(target)
+    return result
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:] != ["install-default"]:
+            raise ValueError("Usage: sddm-theme.py install-default")
+        install_default()
+    except (OSError, RuntimeError, ValueError) as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)

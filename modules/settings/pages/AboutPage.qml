@@ -10,6 +10,7 @@ import qs.core.utils
 ColumnLayout {
     id: root
     signal openPage(string page)
+    signal setupRequested()
     spacing: 16
 
     readonly property string version: "v0.1rc"
@@ -72,6 +73,11 @@ ColumnLayout {
             text: Language.text("Настройки Fastfetch")
             onClicked: root.openPage("fastfetch")
         }
+    }
+
+    SettingButton {
+        text: Language.text("Пройти настройку заново")
+        onClicked: root.setupRequested()
     }
 
     Repeater {

@@ -1,0 +1,544 @@
+{
+  "groups": [
+    {
+      "id": "games",
+      "ru": "Игры",
+      "en": "Games",
+      "icon": "gamepad",
+      "default": true,
+      "apps": [
+        "steam",
+        "prism",
+        "protonge"
+      ],
+      "uk": "Ігри"
+    },
+    {
+      "id": "media",
+      "ru": "Видео и звук",
+      "en": "Video and sound",
+      "icon": "camera",
+      "default": true,
+      "apps": [
+        "obs",
+        "kdenlive",
+        "audacity",
+        "reaper",
+        "trimmer",
+        "easyeffects",
+        "parabolic",
+        "mpv"
+      ],
+      "uk": "Відео та звук"
+    },
+    {
+      "id": "chat",
+      "ru": "Общение",
+      "en": "Chat",
+      "icon": "chat",
+      "default": true,
+      "apps": [
+        "telegram",
+        "discord"
+      ],
+      "uk": "Спілкування"
+    },
+    {
+      "id": "browsers",
+      "ru": "Браузеры",
+      "en": "Browsers",
+      "icon": "search",
+      "default": true,
+      "apps": [
+        "helium",
+        "firefox",
+        "chromium",
+        "brave",
+        "zen",
+        "librewolf",
+        "vivaldi",
+        "chrome"
+      ],
+      "uk": "Браузери"
+    },
+    {
+      "id": "music",
+      "ru": "Музыка",
+      "en": "Music",
+      "icon": "music",
+      "default": true,
+      "apps": [
+        "spotify"
+      ],
+      "uk": "Музика"
+    },
+    {
+      "id": "graphics",
+      "ru": "Графика и фото",
+      "en": "Graphics and photos",
+      "icon": "palette",
+      "default": true,
+      "apps": [
+        "blender",
+        "qview"
+      ],
+      "uk": "Графіка та фото"
+    },
+    {
+      "id": "dev",
+      "ru": "Разработка",
+      "en": "Development",
+      "icon": "terminal",
+      "default": true,
+      "apps": [
+        "claude",
+        "codex",
+        "go",
+        "zig",
+        "dotnet",
+        "java",
+        "docker",
+        "qemu",
+        "basedevel"
+      ],
+      "uk": "Розробка"
+    },
+    {
+      "id": "utils",
+      "ru": "Утилиты",
+      "en": "Utilities",
+      "icon": "sparkle",
+      "default": true,
+      "apps": [
+        "strata",
+        "obsidian",
+        "bitwarden",
+        "qbittorrent",
+        "localsend",
+        "qthrone",
+        "shelly"
+      ],
+      "uk": "Утиліти"
+    },
+    {
+      "id": "extra",
+      "ru": "Дополнительно",
+      "en": "More",
+      "icon": "heart",
+      "default": false,
+      "apps": [
+        "libreoffice",
+        "thunderbird",
+        "code",
+        "krita",
+        "gimp",
+        "inkscape",
+        "throne"
+      ],
+      "uk": "Додатково"
+    }
+  ],
+  "apps": [
+    {
+      "id": "steam",
+      "ru": "Steam",
+      "en": "Steam",
+      "pacman": "steam",
+      "flatpak": "com.valvesoftware.Steam"
+    },
+    {
+      "id": "prism",
+      "ru": "Prism Launcher",
+      "en": "Prism Launcher",
+      "pacman": "prismlauncher",
+      "flatpak": "org.prismlauncher.PrismLauncher"
+    },
+    {
+      "id": "protonge",
+      "ru": "Proton-GE",
+      "en": "Proton-GE"
+    },
+    {
+      "id": "obs",
+      "ru": "OBS Studio",
+      "en": "OBS Studio",
+      "pacman": "obs-studio",
+      "flatpak": "com.obsproject.Studio",
+      "prefer": "flatpak"
+    },
+    {
+      "id": "kdenlive",
+      "ru": "Kdenlive",
+      "en": "Kdenlive",
+      "pacman": "kdenlive",
+      "flatpak": "org.kde.kdenlive"
+    },
+    {
+      "id": "audacity",
+      "ru": "Audacity",
+      "en": "Audacity",
+      "pacman": "audacity",
+      "flatpak": "org.audacityteam.Audacity"
+    },
+    {
+      "id": "reaper",
+      "ru": "REAPER",
+      "en": "REAPER",
+      "pacman": "reaper"
+    },
+    {
+      "id": "trimmer",
+      "ru": "Video Trimmer",
+      "en": "Video Trimmer",
+      "pacman": "video-trimmer",
+      "flatpak": "org.gnome.gitlab.YaLTeR.VideoTrimmer"
+    },
+    {
+      "id": "easyeffects",
+      "ru": "EasyEffects",
+      "en": "EasyEffects",
+      "pacman": "easyeffects",
+      "flatpak": "com.github.wwmm.easyeffects",
+      "prefer": "flatpak"
+    },
+    {
+      "id": "parabolic",
+      "ru": "Parabolic",
+      "en": "Parabolic",
+      "flatpak": "org.nickvision.tubeconverter"
+    },
+    {
+      "id": "mpv",
+      "ru": "mpv",
+      "en": "mpv",
+      "pacman": "mpv",
+      "flatpak": "io.mpv.Mpv"
+    },
+    {
+      "id": "telegram",
+      "ru": "Telegram",
+      "en": "Telegram",
+      "pacman": "telegram-desktop",
+      "flatpak": "org.telegram.desktop"
+    },
+    {
+      "id": "freshgram",
+      "ru": "Freshgram",
+      "en": "Freshgram",
+      "pacman": "freshgram"
+    },
+    {
+      "id": "discord",
+      "ru": "Discord",
+      "en": "Discord",
+      "pacman": "discord",
+      "flatpak": "com.discordapp.Discord",
+      "prefer": "flatpak"
+    },
+    {
+      "id": "helium",
+      "ru": "Helium",
+      "en": "Helium",
+      "pacman": "helium-browser-bin"
+    },
+    {
+      "id": "firefox",
+      "ru": "Firefox",
+      "en": "Firefox",
+      "pacman": "firefox",
+      "flatpak": "org.mozilla.firefox"
+    },
+    {
+      "id": "chromium",
+      "ru": "Chromium",
+      "en": "Chromium",
+      "pacman": "chromium",
+      "flatpak": "org.chromium.Chromium"
+    },
+    {
+      "id": "brave",
+      "ru": "Brave",
+      "en": "Brave",
+      "pacman": "brave-bin",
+      "flatpak": "com.brave.Browser"
+    },
+    {
+      "id": "zen",
+      "ru": "Zen",
+      "en": "Zen",
+      "pacman": "zen-browser-bin",
+      "flatpak": "app.zen_browser.zen"
+    },
+    {
+      "id": "librewolf",
+      "ru": "LibreWolf",
+      "en": "LibreWolf",
+      "flatpak": "io.gitlab.librewolf-community"
+    },
+    {
+      "id": "vivaldi",
+      "ru": "Vivaldi",
+      "en": "Vivaldi",
+      "pacman": "vivaldi",
+      "flatpak": "com.vivaldi.Vivaldi"
+    },
+    {
+      "id": "chrome",
+      "ru": "Google Chrome",
+      "en": "Google Chrome",
+      "flatpak": "com.google.Chrome"
+    },
+    {
+      "id": "spotify",
+      "ru": "Spotify",
+      "en": "Spotify",
+      "pacman": "spotify-launcher",
+      "flatpak": "com.spotify.Client"
+    },
+    {
+      "id": "lrctty",
+      "ru": "lrc_tty",
+      "en": "lrc_tty"
+    },
+    {
+      "id": "blender",
+      "ru": "Blender",
+      "en": "Blender",
+      "pacman": "blender",
+      "flatpak": "org.blender.Blender",
+      "prefer": "flatpak"
+    },
+    {
+      "id": "qview",
+      "ru": "qView",
+      "en": "qView",
+      "pacman": "qview"
+    },
+    {
+      "id": "claude",
+      "ru": "Claude",
+      "en": "Claude",
+      "pacman": "claude-desktop"
+    },
+    {
+      "id": "codex",
+      "ru": "Codex",
+      "en": "Codex",
+      "pacman": "openai-codex"
+    },
+    {
+      "id": "go",
+      "ru": "Go",
+      "en": "Go",
+      "pacman": "go"
+    },
+    {
+      "id": "zig",
+      "ru": "Zig",
+      "en": "Zig",
+      "pacman": "zig"
+    },
+    {
+      "id": "dotnet",
+      "ru": ".NET",
+      "en": ".NET",
+      "pacman": "dotnet-sdk"
+    },
+    {
+      "id": "java",
+      "ru": "Java",
+      "en": "Java",
+      "pacman": "jre-openjdk"
+    },
+    {
+      "id": "docker",
+      "ru": "Docker",
+      "en": "Docker",
+      "pacman": "docker"
+    },
+    {
+      "id": "qemu",
+      "ru": "QEMU",
+      "en": "QEMU",
+      "pacman": "qemu-full"
+    },
+    {
+      "id": "basedevel",
+      "ru": "base-devel",
+      "en": "base-devel",
+      "pacman": "base-devel"
+    },
+    {
+      "id": "strata",
+      "ru": "Strata",
+      "en": "Strata",
+      "pacman": [
+        "strata-bin",
+        "strata-rc-bin"
+      ]
+    },
+    {
+      "id": "obsidian",
+      "ru": "Obsidian",
+      "en": "Obsidian",
+      "pacman": "obsidian",
+      "flatpak": "md.obsidian.Obsidian"
+    },
+    {
+      "id": "bitwarden",
+      "ru": "Bitwarden",
+      "en": "Bitwarden",
+      "pacman": "bitwarden",
+      "flatpak": "com.bitwarden.desktop"
+    },
+    {
+      "id": "qbittorrent",
+      "ru": "qBittorrent",
+      "en": "qBittorrent",
+      "pacman": "qbittorrent",
+      "flatpak": "org.qbittorrent.qBittorrent"
+    },
+    {
+      "id": "localsend",
+      "ru": "LocalSend",
+      "en": "LocalSend",
+      "pacman": "localsend",
+      "flatpak": "org.localsend.localsend_app"
+    },
+    {
+      "id": "qthrone",
+      "ru": "qThrone",
+      "en": "qThrone"
+    },
+    {
+      "id": "throne",
+      "ru": "Throne",
+      "en": "Throne"
+    },
+    {
+      "id": "shelly",
+      "ru": "Shelly",
+      "en": "Shelly",
+      "pacman": [
+        "shelly",
+        "shelly-flatpak-backend"
+      ]
+    },
+    {
+      "id": "libreoffice",
+      "ru": "LibreOffice",
+      "en": "LibreOffice",
+      "pacman": "libreoffice-fresh",
+      "flatpak": "org.libreoffice.LibreOffice"
+    },
+    {
+      "id": "thunderbird",
+      "ru": "Thunderbird",
+      "en": "Thunderbird",
+      "pacman": "thunderbird",
+      "flatpak": "org.mozilla.Thunderbird"
+    },
+    {
+      "id": "code",
+      "ru": "VS Code",
+      "en": "VS Code",
+      "pacman": "code",
+      "flatpak": "com.visualstudio.code"
+    },
+    {
+      "id": "krita",
+      "ru": "Krita",
+      "en": "Krita",
+      "pacman": "krita",
+      "flatpak": "org.kde.krita"
+    },
+    {
+      "id": "gimp",
+      "ru": "GIMP",
+      "en": "GIMP",
+      "pacman": "gimp",
+      "flatpak": "org.gimp.GIMP"
+    },
+    {
+      "id": "inkscape",
+      "ru": "Inkscape",
+      "en": "Inkscape",
+      "pacman": "inkscape",
+      "flatpak": "org.inkscape.Inkscape"
+    }
+  ],
+  "personas": [
+    {
+      "id": "streamer",
+      "ru": "Стример",
+      "en": "Streamer",
+      "hintRu": "стримы, запись, игры, музыка",
+      "hintEn": "streams, recording, games, music",
+      "icon": "camera",
+      "apps": [
+        "telegram",
+        "obs",
+        "discord",
+        "steam",
+        "spotify",
+        "mpv",
+        "strata"
+      ],
+      "uk": "Стример"
+    },
+    {
+      "id": "worker",
+      "ru": "Работяга",
+      "en": "Worker",
+      "hintRu": "документы, почта, заметки, код",
+      "hintEn": "documents, mail, notes, code",
+      "icon": "document",
+      "apps": [
+        "telegram",
+        "libreoffice",
+        "obsidian",
+        "thunderbird",
+        "bitwarden",
+        "code",
+        "strata"
+      ],
+      "uk": "Для роботи"
+    },
+    {
+      "id": "regular",
+      "ru": "Обычный чел",
+      "en": "Just a person",
+      "hintRu": "общаться, играть, смотреть, слушать",
+      "hintEn": "chat, play, watch, listen",
+      "icon": "heart",
+      "apps": [
+        "telegram",
+        "steam",
+        "discord",
+        "spotify",
+        "mpv",
+        "strata"
+      ],
+      "uk": "На щодень"
+    },
+    {
+      "id": "creative",
+      "ru": "Творческая деятельность",
+      "en": "Creative work",
+      "hintRu": "3D, рисунок, фото, монтаж",
+      "hintEn": "3D, drawing, photos, video",
+      "icon": "palette",
+      "apps": [
+        "telegram",
+        "blender",
+        "krita",
+        "gimp",
+        "inkscape",
+        "kdenlive",
+        "obs",
+        "strata"
+      ],
+      "uk": "Для творчості"
+    }
+  ]
+}

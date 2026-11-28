@@ -13,6 +13,12 @@ Singleton {
         return base + "/my-de";
     }
 
+    readonly property string defaultLanguage: {
+        const locale = Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES")
+            || Quickshell.env("LANGUAGE") || Quickshell.env("LANG") || Qt.locale().name;
+        return /^uk(?:$|[-_.@:])/.test(locale) ? "uk" : "ru";
+    }
+
     property bool dirReady: false
 
     property alias appearance: appearanceStore
@@ -133,7 +139,7 @@ Singleton {
                     desktopClock: true, desktopVitals: true, wallpaperPreview: false
                 }
             },
-            interface: { language: "ru" },
+            interface: { language: root.defaultLanguage },
             typography: {
                 family: "Inter",
                 mono: "JetBrains Mono",
@@ -160,6 +166,7 @@ Singleton {
             bar: {
                 items: root.defaultBarItems,
                 lyricsEnabled: false,
+                lyricsZone: "left",
                 edgeFlow: false,
                 dockEnabled: false,
                 dockSize: 42,

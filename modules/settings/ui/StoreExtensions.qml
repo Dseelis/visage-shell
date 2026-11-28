@@ -43,23 +43,40 @@ ColumnLayout {
         radius: Theme.radius.md
         color: Theme.surfaceVariant
 
-        RowLayout {
+        ColumnLayout {
             id: lyricsDetails
             anchors { top: parent.top; left: parent.left; right: parent.right; margins: 10 }
             spacing: Theme.spacing.md
-            ColumnLayout {
+            RowLayout {
                 Layout.fillWidth: true
-                SettingText {
-                    text: root.lyricsTitle
-                    color: Theme.textPrimary
-                    font.weight: Font.DemiBold
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    SettingText {
+                        text: root.lyricsTitle
+                        color: Theme.textPrimary
+                        font.weight: Font.DemiBold
+                    }
+                    SettingText { text: root.lyricsDescription }
                 }
-                SettingText { text: root.lyricsDescription }
+                VisageSwitch {
+                    checked: BarLyricsService.enabled
+                    Accessible.name: root.lyricsTitle
+                    onToggled: Config.appearance.set("bar.lyricsEnabled", checked)
+                }
             }
-            VisageSwitch {
-                checked: BarLyricsService.enabled
-                Accessible.name: root.lyricsTitle
-                onToggled: Config.appearance.set("bar.lyricsEnabled", checked)
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: BarLyricsService.enabled
+
+                SettingText { text: Language.text("Лирика на панели") }
+                VisageComboBox {
+                    readonly property var zones: ["left", "center", "right"]
+                    model: [Language.text("Слева"), Language.text("По центру"), Language.text("Справа")]
+                    Accessible.name: Language.text("Лирика на панели")
+                    currentIndex: Math.max(0, zones.indexOf(Config.appearance.get("bar.lyricsZone", "left")))
+                    onActivated: index => Config.appearance.set("bar.lyricsZone", zones[index])
+                }
             }
         }
     }

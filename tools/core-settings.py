@@ -42,6 +42,7 @@ CHOICES = {
     "interface.language": {"ru", "en", "uk"},
     "display.nightMode": {"off", "always", "schedule"},
     "power.lidMode": {"system", "ignore", "suspend", "hibernate"},
+    "bar.lyricsZone": {"left", "center", "right"},
     "bar.side": {"top", "bottom"},
     "bar.shape": {"flat", "rounded", "inner", "flare", "islands"},
     "bar.dockSide": {"top", "bottom"},

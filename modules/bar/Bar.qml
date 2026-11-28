@@ -55,7 +55,7 @@ Variants {
 
         function itemsFor(zone) {
             const items = Config.barItems.filter(item => Config.barZone(item) === zone);
-            if (zone === "left" && BarLyricsService.enabled)
+            if (zone === Config.appearance.get("bar.lyricsZone", "left") && BarLyricsService.enabled)
                 items.push("lyrics");
             return items;
         }

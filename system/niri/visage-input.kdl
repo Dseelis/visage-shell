@@ -1,0 +1,13 @@
+// Visage input: {"tap": true, "natural": true, "speed": 0, "delay": 420, "rate": 34, "numlock": true}
+input {
+    keyboard {
+        repeat-delay 420
+        repeat-rate 34
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+        accel-speed 0.00
+    }
+}

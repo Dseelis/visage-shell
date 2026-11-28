@@ -26,6 +26,29 @@ ShellRoot {
     property string wallpaperOutput: ""
     property string overlayOutput: ""
     property var wifiAccessPoint: null
+    property bool setupFirstRun: false
+    property bool setupOffered: false
+    property bool setupInstalling: false
+    readonly property bool shouldOfferSetup: Config.appearance.useCore && Config.appearance.readSnapshot
+        && Quickshell.screens.length > 0 && !setupOffered && !activeOverlay
+        && !Config.appearance.get("interface.setupCompleted", false)
+
+    onShouldOfferSetupChanged: {
+        if (shouldOfferSetup)
+            Qt.callLater(() => {
+                if (root.shouldOfferSetup)
+                    root.openSetup(true);
+            });
+    }
+
+    function openSetup(firstRun) {
+        if (activeOverlay === "setup")
+            return;
+        setupOffered = true;
+        if (!setupInstalling)
+            setupFirstRun = firstRun;
+        activeOverlay = "setup";
+    }
 
     onActiveOverlayChanged: {
         if (activeOverlay !== "wallpapers")
@@ -99,6 +122,10 @@ ShellRoot {
 
     IpcHandler {
         target: "shell"
+
+        function openSetup() {
+            root.openSetup(false);
+        }
 
         function toggleSettings() {
             root.toggleOverlay("settings");
@@ -245,7 +272,24 @@ ShellRoot {
         open: root.activeOverlay === "settings"
         suppressFocus: polkit.active
         onWidgetEditorRequested: root.toggleWidgetEditor("")
+        onSetupRequested: root.openSetup(false)
         onCloseRequested: root.activeOverlay = ""
+    }
+
+    Loader {
+        active: root.activeOverlay === "setup" || root.setupInstalling
+        sourceComponent: SetupWizard {
+            firstRun: root.setupFirstRun
+            open: root.activeOverlay === "setup"
+            onInstallingChanged: root.setupInstalling = installing
+            suppressFocus: polkit.active
+            onCloseRequested: {
+                if (firstRun)
+                    root.activeOverlay = "";
+                else
+                    root.openSettings("about");
+            }
+        }
     }
 
     Loader {

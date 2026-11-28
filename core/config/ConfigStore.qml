@@ -12,6 +12,7 @@ Scope {
 
     property var data: ({})
     property bool loaded: false
+    property bool readSnapshot: false
 
     signal changed(string path)
 
@@ -104,6 +105,7 @@ Scope {
             _receive(JSON.parse(text));
             loadRetries = 0;
             loaded = true;
+            readSnapshot = true;
             changed("");
             Logger.debug("Config", name + ".json loaded");
         } catch (e) {
