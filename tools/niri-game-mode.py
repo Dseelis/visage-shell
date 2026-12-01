@@ -71,9 +71,10 @@ class Windows:
             return False
         return True
 
-    def fullscreen(self):
+    def fullscreen_outputs(self):
         if self.overview:
-            return False
+            return []
+        outputs = set()
         for workspace in self.workspaces.values():
             if not workspace["is_active"]:
                 continue
@@ -82,8 +83,8 @@ class Windows:
             size = (window.get("layout") or {}).get("tile_size")
             if (logical and size and abs(size[0] - logical["width"]) <= 2
                     and abs(size[1] - logical["height"]) <= 2):
-                return True
-        return False
+                outputs.add(workspace["output"])
+        return sorted(outputs)
 
 
 class GameMode:
@@ -100,11 +101,13 @@ class GameMode:
         self.buffer = b""
         self.effects = False
         self.effects_timer = 0
+        self.playback_state = None
 
     def start(self):
         if self.enabled:
             self.apply_effects(False)
-            self.connect()
+        self.publish_playback([])
+        self.connect()
 
     def connect(self):
         self.reconnect_source = 0
@@ -141,6 +144,13 @@ class GameMode:
         self.disconnect()
         if self.enabled:
             self.apply_effects(False)
+        self.publish_playback([])
+
+    def publish_playback(self, fullscreen_outputs):
+        state = {"fullscreenOutputs": fullscreen_outputs, "gameMode": self.effects}
+        if state != self.playback_state:
+            self.playback_state = state
+            print(json.dumps(state), flush=True)
 
     def read_events(self, _fd, condition, _data):
         try:
@@ -170,7 +180,10 @@ class GameMode:
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
                 print(f"niri-game-mode: {error}", file=sys.stderr, flush=True)
         if changed or refresh_outputs:
-            self.schedule_effects(self.windows.fullscreen())
+            fullscreen = self.windows.fullscreen_outputs()
+            self.publish_playback(fullscreen)
+            if self.enabled:
+                self.schedule_effects(bool(fullscreen))
         return GLib.SOURCE_CONTINUE
 
     def schedule_effects(self, active):
@@ -182,19 +195,21 @@ class GameMode:
             def apply():
                 self.effects_timer = 0
                 self.apply_effects(active)
+                self.publish_playback(self.windows.fullscreen_outputs())
                 return GLib.SOURCE_REMOVE
 
             self.effects_timer = GLib.timeout_add(300 if active else 600, apply)
 
     def apply_effects(self, active):
-        self.effects = active
         content = EFFECTS_OFF if active else INACTIVE
         try:
-            if self.include.is_file() and self.include.read_text() == content:
-                return
             config = self.config.read_text()
-            if self.marker in config:
+            if self.marker not in config:
+                self.effects = False
+                return
+            if not self.include.is_file() or self.include.read_text() != content:
                 self.desktop["write_niri_include"](self.include, config, content)
+            self.effects = active
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             print(f"niri-game-mode: {error}", file=sys.stderr, flush=True)
 
@@ -206,8 +221,6 @@ def main():
         return
     desktop = runpy.run_path(str(Path(__file__).with_name("desktop-settings.py")))
     game_mode = GameMode(socket_path, desktop)
-    if not game_mode.enabled:
-        return
 
     with (Path(runtime) / "visage-game-mode.lock").open("a") as lock:
         deadline = time.monotonic() + 2

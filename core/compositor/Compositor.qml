@@ -13,6 +13,7 @@ Singleton {
     readonly property var workspaces: niri.workspaces
     readonly property var windows: niri.windows
     readonly property var focusedWindow: niri.focusedWindow
+    property var wallpaperPlayback: ({})
 
     readonly property var keyboardLayouts: niri.keyboardLayouts
     readonly property int keyboardLayoutIndex: niri.keyboardLayoutIndex

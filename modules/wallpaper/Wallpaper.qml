@@ -55,8 +55,38 @@ Variants {
             && !!ryogami.wallpaperPath
         readonly property var localRyogamiFrame: Theme.amaterasu && Ryogami.localAvailable
             ? Ryogami.frameFor(modelData.name, workspace) : null
+        readonly property bool localVideo: !nativeWall && !!localRyogamiFrame?.videoPath
+        readonly property bool pauseLocalVideo: localVideo && Ryogami.shouldPause(modelData.name)
+        property bool localVideoPaused: false
+
+        function updateVideoPause() {
+            if (!resumePlayback)
+                return;
+            resumePlayback.stop();
+            if (pauseLocalVideo)
+                localVideoPaused = true;
+            else if (localVideo && localVideoPaused && Ryogami.resumeDelay > 0)
+                resumePlayback.start();
+            else
+                localVideoPaused = false;
+        }
+        onPauseLocalVideoChanged: updateVideoPause()
+        onLocalVideoChanged: updateVideoPause()
+
+        Timer {
+            id: resumePlayback
+            interval: Ryogami.resumeDelay * 1000
+            onTriggered: win.localVideoPaused = win.pauseLocalVideo
+        }
+
+        function stillPath(frame) {
+            return frame?.videoPath ? frame.posterPath : frame?.path || "";
+        }
+        function fileUrl(path) {
+            return path ? "file://" + path.split("/").map(encodeURIComponent).join("/") : "";
+        }
         readonly property string accentWallpaper: WallpaperAccent.output === modelData.name
-            ? (win.nativeWall ? ryogami.wallpaperPath : Ryogami.frameFor(modelData.name, workspace, false)?.path || "") : ""
+            ? (win.nativeWall ? ryogami.wallpaperPath : stillPath(Ryogami.frameFor(modelData.name, workspace, false))) : ""
         function syncWallpaperAccent() {
             if (WallpaperAccent.output === modelData.name) {
                 WallpaperAccent.sourcePath = accentWallpaper;
@@ -64,7 +94,10 @@ Variants {
             }
         }
         onAccentWallpaperChanged: syncWallpaperAccent()
-        Component.onCompleted: syncWallpaperAccent()
+        Component.onCompleted: {
+            syncWallpaperAccent();
+            updateVideoPause();
+        }
         Connections {
             target: WallpaperAccent
             function onOutputChanged() { win.syncWallpaperAccent(); }
@@ -108,19 +141,19 @@ Variants {
                     screenName: win.modelData.name
                     wallpaperPath: win.nativeWall ? ryogami.wallpaperPath
                         : win.localRyogamiFrame?.path || win.displayedWallpaper
-                    url: win.nativeWall ? ryogami.wallpaperUrl : wallpaperPath
-                        ? "file://" + wallpaperPath.split("/").map(encodeURIComponent).join("/") : ""
+                    url: win.nativeWall ? ryogami.wallpaperUrl
+                        : win.fileUrl(win.localRyogamiFrame ? win.stillPath(win.localRyogamiFrame) : wallpaperPath)
                     fit: win.nativeWall ? ryogami.fit
                         : win.localRyogamiFrame?.fit ?? (win.wallpaperFit === "contain" ? "Contain"
                             : win.wallpaperFit === "fill" ? "Fill" : "Cover")
                     transition: win.nativeWall ? ryogami.transition
                         : win.localRyogamiFrame ? win.localRyogamiFrame.transition ?? null : win.localTransition
                     dpr: win.modelData.devicePixelRatio ?? 1
-                    videoUrl: win.nativeWall ? ryogami.videoUrl : ""
+                    videoUrl: win.nativeWall ? ryogami.videoUrl : win.fileUrl(win.localRyogamiFrame?.videoPath)
                     live: win.nativeWall && ryogami.live
-                    videoMuted: !win.nativeWall || ryogami.videoMuted
-                    videoVolume: win.nativeWall ? ryogami.videoVolume : 0
-                    videoPaused: win.nativeWall && ryogami.videoPaused
+                    videoMuted: win.nativeWall ? ryogami.videoMuted : Ryogami.savedState.settings?.wallpaperMute ?? true
+                    videoVolume: win.nativeWall ? ryogami.videoVolume : Ryogami.savedState.settings?.wallpaperVolume ?? 100
+                    videoPaused: win.nativeWall ? ryogami.videoPaused : win.localVideoPaused
                 }
             }
 

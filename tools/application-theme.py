@@ -130,6 +130,113 @@ def prism(palette, use_palette):
             prism_selection(path, use_palette)
 
 
+def manage_qt_settings(path, group, values, enabled):
+    # QSettings INI uses backslashes for nested keys. Keep their serialized values intact.
+    backup = path.with_name(path.name + ".visage.json")
+    if not enabled and not backup.exists():
+        return
+
+    from gi.repository import GLib
+    config = GLib.KeyFile()
+    current = read(path)
+    if current:
+        flags = GLib.KeyFileFlags.KEEP_COMMENTS | GLib.KeyFileFlags.KEEP_TRANSLATIONS
+        config.load_from_data(current, len(current.encode()), flags)
+    previous = json.loads(backup.read_text()) if backup.exists() else {}
+    existing = set(config.get_keys(group)[0]) if config.has_group(group) else set()
+    if enabled:
+        if not backup.exists():
+            previous = {key: config.get_value(group, key) if key in existing else None for key in values}
+            write(backup, json.dumps(previous) + "\n")
+        if all(key in existing and config.get_value(group, key) == value for key, value in values.items()):
+            return
+        for key, value in values.items():
+            config.set_value(group, key, value)
+    else:
+        for key, value in values.items():
+            if key not in existing or config.get_value(group, key) != value:
+                continue
+            if previous[key] is None:
+                config.remove_key(group, key)
+            else:
+                config.set_value(group, key, previous[key])
+    write(path, config.to_data()[0])
+    if not enabled:
+        backup.unlink()
+
+
+def qt_colors(palette):
+    return {
+        "WindowText": palette["foreground"], "Button": palette["raised"],
+        "Light": palette["raised"], "Midlight": palette["surface"],
+        "Dark": palette["background"], "Mid": palette["raised"],
+        "Text": palette["foreground"], "BrightText": palette["error"],
+        "ButtonText": palette["foreground"], "Base": palette["background"],
+        "Window": palette["surface"], "Shadow": palette["background"],
+        "Highlight": palette["accent"], "HighlightedText": palette["onAccent"],
+        "Link": palette["accent"], "LinkVisited": palette["accent"],
+        "AlternateBase": palette["surface"], "NoRole": palette["background"],
+        "ToolTipBase": palette["raised"], "ToolTipText": palette["foreground"],
+        "PlaceholderText": palette["foreground"], "Accent": palette["accent"],
+    }
+
+
+def subdued_text(palette):
+    text, surface = palette["foreground"], palette["surface"]
+    channels = [round((int(text[i:i + 2], 16) + int(surface[i:i + 2], 16)) / 2) for i in (1, 3, 5)]
+    return "#" + "".join(f"{value:02x}" for value in channels)
+
+
+def qbittorrent(palette, use_palette):
+    locations = [CONFIG / "qBittorrent", Path.home() / ".var/app/org.qbittorrent.qBittorrent/config/qBittorrent"]
+    roles = qt_colors(palette)
+    colors = {f"Palette.{role}": color for role, color in roles.items()
+              if role not in ("NoRole", "PlaceholderText", "Accent")}
+    colors.update({f"Palette.{role}Disabled": subdued_text(palette)
+                   for role in ("WindowText", "Text", "ToolTipText", "BrightText", "HighlightedText", "ButtonText")})
+    for directory in locations:
+        path = directory / "qBittorrent.conf"
+        if not path.is_file():
+            continue
+        theme = directory / "themes/visage/config.json"
+        if use_palette:
+            write(theme, json.dumps({"colors": colors}, indent=2) + "\n")
+        manage_qt_settings(path, "Preferences", {r"General\UseCustomUITheme": "true",
+                           r"General\CustomUIThemePath": "themes/visage/config.json"}, use_palette)
+
+
+def qt6ct(palette, use_palette):
+    plugin_available = bool(shutil.which("qt6ct"))
+    scheme = CONFIG / "qt6ct/colors/visage.conf"
+    if use_palette:
+        roles = qt_colors(palette)
+        roles["PlaceholderText"] = subdued_text(palette)
+        active = ", ".join(roles.values())
+        disabled = ", ".join(subdued_text(palette) if role in ("WindowText", "Text", "ButtonText", "HighlightedText", "BrightText")
+                             else color for role, color in roles.items())
+        write(scheme, f"[ColorScheme]\nactive_colors={active}\ninactive_colors={active}\ndisabled_colors={disabled}\n")
+    manage_qt_settings(CONFIG / "qt6ct/qt6ct.conf", "Appearance",
+                       {"style": "Fusion", "custom_palette": "true", "color_scheme_path": str(scheme)}, use_palette)
+
+    niri = DESKTOP["NIRI"]
+    fragment = niri.with_name("visage-qt.kdl")
+    marker = f'include "{fragment.name}"'
+    existing = read(fragment)
+    header = "// Managed by Visage Shell.\n"
+    platform = use_palette and plugin_available
+    if niri.is_file() and (platform or existing.startswith(header)):
+        config = niri.read_text()
+        included = marker in config
+        updated = config if included else config.rstrip() + "\n\n" + marker + "\n"
+        content = header + ('environment { QT_QPA_PLATFORMTHEME "qt6ct"; }\n' if platform else "")
+        if content != existing or not included:
+            DESKTOP["write_niri_include"](fragment, updated, content)
+            if not included:
+                DESKTOP["atomic_write"](niri, updated)
+    return plugin_available
+
+
+
 def sync(payload):
     options = json.loads(payload)
     palette = options["palette"]
@@ -137,7 +244,9 @@ def sync(payload):
         raise ValueError("Invalid application palette")
     for key, apply in {"kitty": kitty, "prism": prism, "gtk": gtk}.items():
         apply(palette, options.get(key) is True)
-    return {"ok": True}
+    qt_enabled = options.get("qt") is True
+    qbittorrent(palette, qt_enabled)
+    return {"ok": True, "qtPlatformAvailable": qt6ct(palette, qt_enabled)}
 
 
 if __name__ == "__main__":

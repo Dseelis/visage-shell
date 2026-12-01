@@ -30,7 +30,7 @@ const pages = [
     {id: "shortcuts", group: "devices", title: "Горячие клавиши", file: "ShortcutsPage.qml", words: "shortcut binding command сочетание клавиши клавіші"},
     {id: "network", group: "connectivity", title: "Сеть", file: "NetworkPage.qml", words: "wifi ethernet ssid LAN internet сеть интернет мережа"},
     {id: "bluetooth", group: "connectivity", title: "Bluetooth", file: "BluetoothPage.qml", words: "adapter pair headphones сопряжение навушники"},
-    {id: "appearance", group: "appearance", title: "Тема и акцент", file: "AppearancePage.qml", words: "theme accent style amaterasu light dark automatic font language animation motion kitty prism gtk libadwaita анимации цвет стиль шрифт язык мова", reset: ["theme", "interface", "motion"]},
+    {id: "appearance", group: "appearance", title: "Тема и акцент", file: "AppearancePage.qml", words: "theme accent style amaterasu light dark automatic font language animation motion kitty prism gtk libadwaita qt qt6ct qbittorrent анимации цвет стиль шрифт язык мова", reset: ["theme", "interface", "motion"]},
     {id: "cursor", group: "appearance", title: "Курсор", file: "CursorPage.qml", words: "cursor pointer bibata modern ice aur указатель вказівник"},
     {id: "wallpaper", group: "appearance", title: "Обои", file: "WallpaperPage.qml", words: "wallpaper background фон изображение шпалери", reset: ["wallpaper"]},
     {id: "typography", group: "appearance", title: "Типографика", file: "TypographyPage.qml", words: "text font scale border radius opacity шрифт текст радиус масштаб", reset: ["typography", "visual"]},

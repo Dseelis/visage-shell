@@ -25,6 +25,10 @@ Scope {
     Process {
         command: ["/usr/bin/python3", "-u", Quickshell.shellDir + "/tools/niri-game-mode.py"]
         running: !!Quickshell.env("NIRI_SOCKET")
+        stdout: SplitParser {
+            onRead: line => Compositor.wallpaperPlayback = JSON.parse(line)
+        }
+        onExited: Compositor.wallpaperPlayback = ({})
         stderr: SplitParser {
             onRead: line => Logger.warning("Bootstrap", line)
         }

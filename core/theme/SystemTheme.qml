@@ -17,12 +17,14 @@ Singleton {
     property string appliedAccent: ""
     property string applyingAccent: ""
     property string applicationsError: ""
+    property var qtPlatformAvailable: null
     property string appliedApplications: ""
     property string applyingApplications: ""
     readonly property string applicationTheme: JSON.stringify({
         kitty: Config.appearance.get("theme.applications.kitty", true),
         prism: Config.appearance.get("theme.applications.prism", false),
         gtk: Config.appearance.get("theme.applications.gtk", false),
+        qt: Config.appearance.get("theme.applications.qt", true),
         palette: {
             background: rgbHex(Theme.background), surface: rgbHex(Theme.surface), raised: rgbHex(Theme.surfaceElevated),
             foreground: rgbHex(Theme.textPrimary), accent: rgbHex(Theme.primary), onAccent: rgbHex(Theme.onPrimary),
@@ -121,7 +123,8 @@ Singleton {
     DesktopSettingsJob {
         id: applicationsJob
         script: "application-theme.py"
-        onSucceeded: {
+        onSucceeded: result => {
+            root.qtPlatformAvailable = result.qtPlatformAvailable;
             root.appliedApplications = root.applyingApplications;
             Qt.callLater(root.syncApplications);
         }

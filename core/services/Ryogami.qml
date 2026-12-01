@@ -19,7 +19,19 @@ Singleton {
     property string outputOverride: ""
     property var localFrame: ({})
     property var savedState: ({})
+    readonly property real resumeDelay: savedState.settings?.["playback.resumeDelay"] ?? 1
     signal pickerFailed()
+
+    function shouldPause(output) {
+        const context = Compositor.wallpaperPlayback;
+        const settings = savedState.settings;
+        if (context.gameMode && (settings?.["playback.gameMode"] ?? true))
+            return true;
+        if (!(settings?.["playback.fullscreen"] ?? true))
+            return false;
+        const outputs = context.fullscreenOutputs ?? [];
+        return settings?.["playback.fullscreenScope"] === "display" ? outputs.includes(output) : outputs.length > 0;
+    }
 
     function frameFor(output, workspace, includePreview = true) {
         const frame = localFrame.outputs?.[output] ?? localFrame.default;
@@ -30,7 +42,10 @@ Singleton {
             || savedState.applied?.outputs?.[output] || savedState.applied?.default || "";
         if (!path)
             return null;
-        return frame?.path === path && !frame.preview ? frame : {path: path};
+        if (frame?.path === path && !frame.preview)
+            return frame;
+        const video = savedState.videos?.[path];
+        return video ? {path: path, videoPath: path, posterPath: video.posterPath} : {path: path};
     }
 
     function togglePicker(output) {

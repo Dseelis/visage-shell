@@ -10,9 +10,13 @@ Amaterasu uses the installed Ryogami package when present. The local build
 from `tools/build-ryogami-picker.py` uses the upstream Qt interface, GPU card
 renderer, shaders and keymap, with a private child pipe to
 `tools/ryogami-local.py` for the Visage-compatible wallpaper endpoints.
-The local build supports still images, monitor and workspace assignments,
-preview, favourites and picker settings. Workshop, live scenes, online sources
-and automatic rotation require the upstream runtime. The local build keeps
+The local build supports still images with color filtering, monitor and workspace
+assignments, preview, favourites and picker settings. The Workshop tab plays
+Wallpaper Engine video projects downloaded by Steam. It finds standard and
+additional Steam libraries automatically. For a custom location, set
+`paths.steamWorkshop` to the folder containing the Workshop item directories
+(`steamapps/workshop/content/431960`). Live scenes, online sources and automatic
+rotation require the upstream runtime. The local build keeps
 the Qt default GPU selection. Visage uses its existing gallery when neither
 picker is present.
 

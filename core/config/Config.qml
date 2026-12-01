@@ -133,7 +133,7 @@ Singleton {
                 mode: "dark",
                 accentMode: "wallpaper",
                 accent: "#B6534E",
-                applications: { kitty: true, prism: false, gtk: false },
+                applications: { kitty: true, prism: false, gtk: false, qt: true },
                 amaterasu: {
                     name: "", hero: "", overviewVitals: true,
                     desktopClock: true, desktopVitals: true, wallpaperPreview: false

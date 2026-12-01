@@ -294,19 +294,27 @@ ColumnLayout {
             model: [
                 { key: "kitty", label: "Kitty" },
                 { key: "prism", label: "Prism Launcher" },
-                { key: "gtk", label: "GTK / Libadwaita" }
+                { key: "gtk", label: "GTK / Libadwaita" },
+                { key: "qt", label: "Qt 6" }
             ]
             VisageSwitch {
                 required property var modelData
                 readonly property string path: "theme.applications." + modelData.key
                 text: modelData.label
-                checked: Config.appearance.get(path, modelData.key === "kitty")
+                checked: Config.appearance.get(path, ["kitty", "qt"].includes(modelData.key))
                 onToggled: Config.appearance.set(path, checked)
             }
         }
         SettingText {
-            Layout.fillWidth: true
-            text: Language.text("Prism Launcher и GTK подхватывают новые цвета после перезапуска приложения.")
+            text: Language.text("Перезапустите приложения, чтобы применить палитру.")
+        }
+        SettingText {
+            visible: Config.appearance.get("theme.applications.qt", true) && SystemTheme.qtPlatformAvailable === false
+            text: Language.text("Для общей палитры Qt 6 установите qt6ct. qBittorrent может использовать палитру Visage напрямую.")
+        }
+        SettingText {
+            visible: Config.appearance.get("theme.applications.qt", true) && SystemTheme.qtPlatformAvailable === true
+            text: Language.text("После первого включения палитры Qt 6 войдите в сеанс Niri заново.")
         }
         SettingText {
             Layout.fillWidth: true

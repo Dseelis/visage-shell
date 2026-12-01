@@ -73,11 +73,65 @@ def port_transport(source):
 def configure_picker_tabs(module):
     tabs = module / "CollectionTabs.qml"
     source = tabs.read_text()
+    hidden_tabs = ('{ value: "rices",', '{ value: "themes",')
     filtered = "".join(line for line in source.splitlines(keepends=True)
-                       if not line.lstrip().startswith('{ value: "rices",'))
+                       if not line.lstrip().startswith(hidden_tabs))
     filtered = filtered.replace("The four libraries as masthead tabs", "The libraries as masthead tabs")
     if filtered != source:
         tabs.write_text(filtered)
+
+
+def configure_picker_filters(module):
+    # Each collection keeps its own facets. Only the wallpaper view uses the
+    # existing sticky settings, which older installs already have saved.
+    picker = module / "Picker.qml"
+    text = picker.read_text()
+    text = text.replace("        view: libraryView\n", """        wallpaperView: libraryView
+        view: collection === "workshop" ? workshopView : wallpaperView
+""")
+    text = text.replace("""        id: libraryView
+        collection: pickerState.collection
+    }
+""", """        id: libraryView
+        collection: pickerState.collection === "workshop" ? "wallpapers" : pickerState.collection
+    }
+
+    LibraryView {
+        id: workshopView
+        collection: "workshop"
+    }
+""")
+    picker.write_text(text)
+
+    state = module / "PickerState.qml"
+    text = state.read_text()
+    text = text.replace("    property LibraryView view\n    property CardField field\n",
+                        "    property LibraryView view\n    property LibraryView wallpaperView\n    property CardField field\n")
+    text = text.replace("        if (state.view)\n            state.view.collection = name\n", "")
+    state.write_text(text)
+
+    bar = module / "FilterBar.qml"
+    text = bar.read_text()
+    text = text.replace("        if (root._restoring || !root.sticky) return\n",
+                        '        if (root._restoring || !root.sticky || root.collection !== "wallpapers") return\n')
+    text = text.replace("        if (!root.view || !Settings.ready || root._initialized) return\n",
+                        "        var v = root.state?.wallpaperView\n"
+                        "        if (!v || !Settings.ready || root._initialized) return\n")
+    text = text.replace("        var v = root.view\n        if (root.sticky)", "        if (root.sticky)")
+    text = text.replace("    property int resIndex: -1\n", """    property int wallpaperResIndex: -1
+    property int workshopResIndex: -1
+    readonly property int resIndex: root.collection === "workshop" ? workshopResIndex : wallpaperResIndex
+
+    function setResIndex(index) {
+        if (root.collection === "workshop")
+            root.workshopResIndex = index
+        else
+            root.wallpaperResIndex = index
+    }
+""")
+    text = text.replace("        root.resIndex = root.resIndex + 1\n", "        root.setResIndex(root.resIndex + 1)\n")
+    text = text.replace("            root.resIndex = -1\n", "            root.setResIndex(-1)\n")
+    bar.write_text(text)
 
 
 def build(source, output):
@@ -116,6 +170,7 @@ def build(source, output):
             singleton = "singleton " if "pragma Singleton" in file.read_text() else ""
             qmldir.append(f"{singleton}{file.stem} 1.0 {file.name}")
     configure_picker_tabs(module)
+    configure_picker_filters(module)
     brand = source / "ryoku/assets/brand/logo-mark-v2.png"
     ET.SubElement(qml_resource, "file", alias="brand/logo-mark.png").text = str(brand)
     (module / "brand").mkdir(exist_ok=True)
