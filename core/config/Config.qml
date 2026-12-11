@@ -152,7 +152,7 @@ Singleton {
             visual: { radius: 1, opacity: 1, borderWidth: 1 },
             idle: { lock: 0, displayOff: 0, suspend: 0, screensaver: 0, effect: "random", palette: "accent", art: "" },
             launcher: { pinned: [] },
-            notifications: { dnd: false, timeout: 5, sound: false, soundName: "message" },
+            notifications: { dnd: false, dndInGames: true, timeout: 5, sound: false, soundName: "message" },
             audio: { equalizerEnabled: false, equalizerBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
             clipboard: { privateMode: true, limit: 30, days: 7 },
             power: { lidMode: "system" },
@@ -166,6 +166,8 @@ Singleton {
             bar: {
                 items: root.defaultBarItems,
                 lyricsEnabled: false,
+                cpuCatEnabled: false,
+                workspaceKanji: false,
                 lyricsZone: "left",
                 edgeFlow: false,
                 dockEnabled: false,

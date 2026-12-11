@@ -4,6 +4,7 @@ import Quickshell.Services.Pipewire
 import QtQuick.Layouts
 import qs.components
 import qs.core.config
+import qs.core.services
 import qs.core.theme
 
 Rectangle {
@@ -178,10 +179,11 @@ Rectangle {
                 cornerRadius: Theme.radius.md
                 symbol: "moon"
                 text: Language.text("Не беспокоить")
-                selected: Config.appearance.get("notifications.dnd", false)
+                selected: NotificationCenter.dnd
+                enabled: !NotificationCenter.gameDnd
                 Accessible.checkable: true
                 Accessible.checked: selected
-                onClicked: Config.appearance.set("notifications.dnd", !selected)
+                onClicked: Config.appearance.set("notifications.dnd", !NotificationCenter.manualDnd)
             }
             TonalButton {
                 symbol: "settings"

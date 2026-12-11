@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Material
 import QtQuick.Layouts
+import Quickshell
 import qs.core.config
 import qs.core.theme
 import qs.core.utils
@@ -22,6 +23,14 @@ ColumnLayout {
 
     Component.onCompleted: request("list")
     onVisibleChanged: if (visible && !job.running) request("list")
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            if (root.visible && !job.running)
+                root.request("list");
+        }
+    }
 
     Timer {
         interval: 250
@@ -68,13 +77,21 @@ ColumnLayout {
     }
     SettingText { visible: !!root.error && root.deadline > 0; text: root.error; color: Theme.error }
 
+    MonitorLayout {
+        id: layoutMap
+        Layout.fillWidth: true
+        outputs: root.outputs
+        editable: !job.running && !root.deadline
+        onPreviewRequested: positions => root.request("preview-layout", positions)
+    }
+
     Repeater {
         model: root.outputs
         ColumnLayout {
             id: entry
             Layout.fillWidth: true
             required property var modelData
-            readonly property bool editable: !job.running && !root.deadline
+            readonly property bool editable: !job.running && !root.deadline && !layoutMap.dirty
             readonly property bool enabledOutput: !!modelData.logical
 
             SettingText {

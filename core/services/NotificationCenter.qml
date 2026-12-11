@@ -6,13 +6,17 @@ import Quickshell.Services.Notifications
 import Quickshell.Services.UPower
 import qs.core.utils
 import qs.core.config
+import qs.core.compositor
 
 Singleton {
     id: root
     property var history: []
     property var toast: null
     property var activeNotification: null
-    readonly property bool dnd: Config.appearance.get("notifications.dnd", false)
+    readonly property bool manualDnd: Config.appearance.get("notifications.dnd", false)
+    readonly property bool gameDnd: Config.appearance.get("notifications.dndInGames", true)
+        && Compositor.status === "connected" && (Compositor.wallpaperPlayback.focusedGame ?? false)
+    readonly property bool dnd: manualDnd || gameDnd
     readonly property var mutedApps: Config.appearance.get("notifications.mutedApps", [])
     readonly property string soundName: Config.appearance.get("notifications.soundName", "message")
     readonly property alias soundPlaying: sound.running

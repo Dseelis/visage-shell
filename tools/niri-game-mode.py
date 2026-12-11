@@ -3,6 +3,7 @@
 import fcntl
 import json
 import os
+import re
 import runpy
 import signal
 import socket
@@ -11,7 +12,13 @@ import sys
 import time
 from pathlib import Path
 
-from gi.repository import GLib, GLibUnix
+from gi.repository import Gio, GLib, GLibUnix
+
+
+STEAM_WINDOW = re.compile(r"steam[_-]app[_-]\d+", re.IGNORECASE)
+GAME_CLIENTS = {"steam", "com.valvesoftware.steam", "lutris", "net.lutris.lutris",
+                "heroic", "com.heroicgameslauncher.hgl", "prismlauncher",
+                "org.prismlauncher.prismlauncher", "gamescope", "bottles", "com.usebottles.bottles"}
 
 INACTIVE = "// Managed by Visage Shell's niri-game-mode.\n"
 EFFECTS_OFF = INACTIVE + """\
@@ -37,19 +44,52 @@ layer-rule {
 """
 
 
+def is_game(app_id, pid):
+    key = app_id.casefold().removesuffix(".desktop")
+    if key in GAME_CLIENTS:
+        return False
+    if STEAM_WINDOW.fullmatch(key) or key in {"minecraft", "net.minecraft.client.main.main"}:
+        return True
+    if isinstance(pid, int) and pid > 0:
+        try:
+            environment = Path(f"/proc/{pid}/environ").read_bytes()
+        except OSError:
+            pass
+        else:
+            if re.search(rb"(?:^|\0)SteamAppId=[1-9]\d*(?:\0|$)", environment):
+                return True
+    if not key:
+        return False
+    for app in Gio.AppInfo.get_all():
+        desktop_id = (app.get_id() or "").casefold().removesuffix(".desktop")
+        window_class = (app.get_startup_wm_class() or "").casefold()
+        if key in (desktop_id, window_class) and desktop_id not in GAME_CLIENTS:
+            if "Game" in (app.get_categories() or "").split(";"):
+                return True
+    return False
+
+
 class Windows:
     def __init__(self):
         self.windows = {}
         self.workspaces = {}
         self.outputs = {}
         self.overview = False
+        self.focused_id = None
+        self.game_identity = None
+        self.game_focused = False
 
     def feed(self, name, event):
         if name == "WindowsChanged":
             self.windows = {window["id"]: window for window in event["windows"]}
+            self.focused_id = next((window["id"] for window in self.windows.values() if window.get("is_focused")), None)
         elif name == "WindowOpenedOrChanged":
             window = event["window"]
             self.windows[window["id"]] = window
+            if window.get("is_focused"):
+                self.focused_id = window["id"]
+        elif name == "WindowFocusChanged":
+            self.focused_id = event["id"]
         elif name == "WindowClosed":
             self.windows.pop(event["id"], None)
         elif name == "WindowLayoutsChanged":
@@ -70,6 +110,17 @@ class Windows:
         else:
             return False
         return True
+
+    def focused_game(self):
+        window = self.windows.get(self.focused_id) if not self.overview else None
+        if not window:
+            self.game_identity = None
+            return False
+        identity = (window["id"], window.get("app_id") or "", window.get("pid"))
+        if identity != self.game_identity:
+            self.game_identity = identity
+            self.game_focused = is_game(identity[1], identity[2])
+        return self.game_focused
 
     def fullscreen_outputs(self):
         if self.overview:
@@ -147,7 +198,8 @@ class GameMode:
         self.publish_playback([])
 
     def publish_playback(self, fullscreen_outputs):
-        state = {"fullscreenOutputs": fullscreen_outputs, "gameMode": self.effects}
+        state = {"fullscreenOutputs": fullscreen_outputs, "gameMode": self.effects,
+                 "focusedGame": self.windows.focused_game()}
         if state != self.playback_state:
             self.playback_state = state
             print(json.dumps(state), flush=True)

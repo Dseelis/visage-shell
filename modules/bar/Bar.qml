@@ -57,6 +57,8 @@ Variants {
             const items = Config.barItems.filter(item => Config.barZone(item) === zone);
             if (zone === Config.appearance.get("bar.lyricsZone", "left") && BarLyricsService.enabled)
                 items.push("lyrics");
+            if (zone === "center" && Config.appearance.get("bar.cpuCatEnabled", false))
+                items.push("cpuCat");
             return items;
         }
 
@@ -71,7 +73,7 @@ Variants {
             codex: compCodex, claude: compClaude, screenshot: compScreenshot,
             wifi: compWifi, bluetooth: compBluetooth, date: compDate,
             brightness: compBrightness, volume: compVolume, controls: compControls, launcher: compLauncher,
-            lyrics: compLyrics
+            lyrics: compLyrics, cpuCat: compCpuCat
         })
 
         Item {
@@ -182,6 +184,16 @@ Variants {
                 onSettingsRequested: bars.settingsRequested("extensions")
                 onPopupOpenChanged: bar.setPopup(lyrics, popupOpen)
                 Component.onDestruction: bar.setPopup(lyrics, false)
+            }
+        }
+
+        Component {
+            id: compCpuCat
+            CpuCat {
+                id: cat
+                atBottom: bar.atBottom
+                onPopupOpenChanged: bar.setPopup(cat, popupOpen)
+                Component.onDestruction: bar.setPopup(cat, false)
             }
         }
 

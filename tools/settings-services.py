@@ -130,6 +130,7 @@ def autostart(action="list", identifier="", command=""):
 
 
 OUTPUT_LOCK = threading.RLock()
+PENDING = None
 PREVIEW_FILE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "visage-display-preview.json"
 
 
@@ -143,9 +144,8 @@ def recover_output():
         return
     previous = json.loads(PREVIEW_FILE.read_text())
     if previous.get("socket") == os.environ.get("NIRI_SOCKET"):
-        restore(previous["output"])
+        restore_preview(previous)
     forget_preview()
-PENDING = None
 
 
 def output_list():
@@ -175,6 +175,16 @@ def restore(output):
     native_output(name, "position", "set", "--", str(logical["x"]), str(logical["y"]))
 
 
+def restore_preview(snapshot):
+    if "positions" not in snapshot:
+        restore(snapshot["output"])
+        return
+    connected = {output["name"] for output in output_list() if output.get("logical")}
+    for name, position in snapshot["positions"].items():
+        if name in connected:
+            native_output(name, "position", "set", "--", *map(str, position))
+
+
 def rollback_output():
     global PENDING
     with OUTPUT_LOCK:
@@ -182,11 +192,11 @@ def rollback_output():
             old, _, timer = PENDING
             timer.cancel()
             PENDING = None
-            restore(old)
+            restore_preview(old)
             forget_preview()
 
 
-def persist_output(output):
+def persist_outputs(outputs):
     config_path = DESKTOP["NIRI"]
     target = config_path.with_name("visage-outputs.kdl")
     config = config_path.read_text()
@@ -197,18 +207,72 @@ def persist_output(output):
         first = target.read_text().splitlines()
         if first and first[0].startswith("// Visage outputs: "):
             blocks = json.loads(first[0][len("// Visage outputs: "):])
-    name, logical = output["name"], output.get("logical")
-    if logical is None:
-        blocks[name] = "    off\n"
-    else:
-        index = output.get("current_mode")
-        mode = f'    mode "{mode_text(output["modes"][index])}"\n' if index is not None else ""
-        transform = logical["transform"].lower().lstrip("_").replace("_", "-")
-        blocks[name] = (mode + f'    scale {logical["scale"]}\n    transform "{transform}"\n'
-                        f'    position x={logical["x"]} y={logical["y"]}\n')
+    for output in outputs:
+        name, logical = output["name"], output.get("logical")
+        if logical is None:
+            blocks[name] = "    off\n"
+        else:
+            index = output.get("current_mode")
+            mode = f'    mode "{mode_text(output["modes"][index])}"\n' if index is not None else ""
+            transform = logical["transform"].lower().lstrip("_").replace("_", "-")
+            blocks[name] = (mode + f'    scale {logical["scale"]}\n    transform "{transform}"\n'
+                            f'    position x={logical["x"]} y={logical["y"]}\n')
     content = "// Visage outputs: " + json.dumps(blocks) + "\n"
     content += "".join(f"output {json.dumps(name)} {{\n{block}}}\n" for name, block in blocks.items())
     DESKTOP["write_niri_include"](target, config, content)
+
+def output_positions(outputs):
+    return {output["name"]: [output["logical"]["x"], output["logical"]["y"]]
+            for output in outputs if output.get("logical")}
+
+
+def preview_layout(current, encoded):
+    positions = json.loads(encoded)
+    active = {output["name"]: output["logical"] for output in current if output.get("logical")}
+    if not isinstance(positions, dict) or positions.keys() != active.keys():
+        raise ValueError("Monitor configuration changed. Refresh the monitor list.")
+
+    rectangles = []
+    for name, position in positions.items():
+        if (not isinstance(position, list) or len(position) != 2
+                or any(type(value) is not int or abs(value) > 20000 for value in position)):
+            raise ValueError("Output position is out of range")
+        x, y = position
+        right, bottom = x + active[name]["width"], y + active[name]["height"]
+        if any(x < r and right > l and y < b and bottom > t for l, t, r, b in rectangles):
+            raise ValueError("Monitors cannot overlap.")
+        rectangles.append((x, y, right, bottom))
+
+    original = output_positions(current)
+    if positions == original:
+        return
+
+    def apply():
+        for name, position in positions.items():
+            if original[name] != position:
+                native_output(name, "position", "set", "--", *map(str, position))
+        if output_positions(output_list()) != positions:
+            raise RuntimeError("Niri did not apply the requested monitor layout.")
+
+    start_output_preview({"positions": original}, apply)
+
+
+def start_output_preview(snapshot, apply):
+    global PENDING
+    if PENDING:
+        raise ValueError("Confirm or revert the current display preview first")
+    timer = threading.Timer(15, rollback_output)
+    timer.daemon = True
+    if os.environ.get("XDG_RUNTIME_DIR"):
+        DESKTOP["atomic_write"](PREVIEW_FILE, json.dumps({"socket": os.environ.get("NIRI_SOCKET"), **snapshot}))
+    try:
+        apply()
+    except Exception:
+        restore_preview(snapshot)
+        forget_preview()
+        raise
+    PENDING = (snapshot, int((time.time() + 15) * 1000), timer)
+    timer.start()
 
 
 def outputs(action="list", name="", operation="", *args):
@@ -216,9 +280,9 @@ def outputs(action="list", name="", operation="", *args):
     with OUTPUT_LOCK:
         current = output_list()
         if action == "preview":
-            if PENDING:
-                raise ValueError("Confirm or revert the current display preview first")
-            old = next(item for item in current if item["name"] == name)
+            old = next((item for item in current if item["name"] == name), None)
+            if old is None:
+                raise ValueError("Monitor configuration changed. Refresh the monitor list.")
             expected = {"mode": 1, "scale": 1, "transform": 1, "position": 2, "on": 0, "off": 0}
             if operation not in expected or len(args) != expected[operation]:
                 raise ValueError("Invalid output operation")
@@ -236,32 +300,25 @@ def outputs(action="list", name="", operation="", *args):
                 if any(abs(coordinate) > 20000 for coordinate in position):
                     raise ValueError("Output position is out of range")
                 args = ("set", "--", *map(str, position))
-            timer = threading.Timer(15, rollback_output)
-            timer.daemon = True
-            deadline = int((time.time() + 15) * 1000)
-            PENDING = (old, deadline, timer)
-            try:
-                if os.environ.get("XDG_RUNTIME_DIR"):
-                    DESKTOP["atomic_write"](PREVIEW_FILE, json.dumps(
-                        {"socket": os.environ.get("NIRI_SOCKET"), "output": old}))
-                native_output(name, operation, *args)
-            except Exception:
-                PENDING = None
-                forget_preview()
-                raise
-            timer.start()
+            start_output_preview({"output": old}, lambda: native_output(name, operation, *args))
+        elif action == "preview-layout":
+            preview_layout(current, name)
         elif action == "confirm":
             if PENDING:
-                name = PENDING[0]["name"]
-                persist_output(next(item for item in current if item["name"] == name))
-                PENDING[2].cancel()
+                snapshot, _, timer = PENDING
+                names = snapshot["positions"].keys() if "positions" in snapshot else [snapshot["output"]["name"]]
+                updated = [item for item in current if item["name"] in names]
+                if len(updated) != len(names):
+                    raise ValueError("Monitor configuration changed. Refresh the monitor list.")
+                persist_outputs(updated)
+                timer.cancel()
                 PENDING = None
                 forget_preview()
         elif action == "revert":
             rollback_output()
         elif action != "list":
             raise ValueError("Unknown display action")
-        if action in ("preview", "revert"):
+        if action in ("preview", "preview-layout", "revert"):
             current = output_list()
         for output in current:
             output["modeLabels"] = [mode_text(mode) for mode in output["modes"]]

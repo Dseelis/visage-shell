@@ -14,10 +14,19 @@ ColumnLayout {
         Layout.fillWidth: true
         VisageSwitch {
             text: Language.text("Не беспокоить")
-            checked: NotificationCenter.dnd
+            checked: NotificationCenter.manualDnd
             onToggled: Config.appearance.set("notifications.dnd", checked)
         }
         SettingButton { text: Language.text("Очистить историю"); onClicked: NotificationCenter.history = [] }
+    }
+    VisageSwitch {
+        text: Language.text("Не беспокоить, когда игра в фокусе")
+        checked: Config.appearance.get("notifications.dndInGames", true)
+        onToggled: Config.appearance.set("notifications.dndInGames", checked)
+    }
+    SettingText {
+        visible: NotificationCenter.gameDnd
+        text: Language.text("Режим «Не беспокоить» включён для игры.")
     }
     RowLayout {
         Layout.fillWidth: true

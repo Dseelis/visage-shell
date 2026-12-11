@@ -63,7 +63,7 @@ IDLE_ART_LIMIT = 8192
 
 
 def validate_setting(key, value):
-    if key in {"notifications.sound", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
+    if key in {"bar.cpuCatEnabled", "bar.workspaceKanji", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
         raise ValueError(f"Invalid toggle for {key}")
     if key == "audio.equalizerBands" and (not isinstance(value, list) or len(value) != 10 or any(
             type(gain) not in (int, float) or not -12 <= gain <= 12 for gain in value)):

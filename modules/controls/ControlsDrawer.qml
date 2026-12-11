@@ -113,7 +113,8 @@ OverlayWindow {
                         symbol: "notifications"
                         text: Language.text("Не беспокоить")
                         selected: NotificationCenter.dnd
-                        onClicked: Config.appearance.set("notifications.dnd", !NotificationCenter.dnd)
+                        enabled: !NotificationCenter.gameDnd
+                        onClicked: Config.appearance.set("notifications.dnd", !NotificationCenter.manualDnd)
                     }
                     Tile {
                         symbol: "appearance"
