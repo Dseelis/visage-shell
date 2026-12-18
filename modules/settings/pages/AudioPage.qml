@@ -11,7 +11,9 @@ ColumnLayout {
     id: root
     spacing: 12
     property string section: "main"
+    property bool foreground: visible
     signal audioSectionRequested(string section)
+    signal openPage(string page)
     readonly property var nodes: Pipewire.nodes.values
     readonly property var audioNodes: nodes.filter(node => node.audio !== null)
     PwObjectTracker { objects: root.visible && root.section === "main" ? root.nodes : [] }
@@ -45,30 +47,23 @@ ColumnLayout {
             text: Language.text("Микрофон используется")
         }
         SettingText { visible: !Pipewire.ready; text: Language.text("PipeWire недоступен") }
-        Repeater {
-            model: [
-                { title: Language.text("Устройство вывода"), sink: true, current: Pipewire.defaultAudioSink },
-                { title: Language.text("Микрофон"), sink: false, current: Pipewire.defaultAudioSource }
-            ]
-            ColumnLayout {
-                id: section
+        AudioOutputPicker {
+            Layout.fillWidth: true
+            active: root.foreground && visible
+            onBluetoothRequested: root.openPage("bluetooth")
+        }
+        AudioVolumeRow { Layout.fillWidth: true; node: Pipewire.defaultAudioSink; label: Language.text("Громкость") }
+        ColumnLayout {
+            Layout.fillWidth: true
+            SettingText { text: Language.text("Микрофон"); color: Theme.textPrimary }
+            VisageComboBox {
                 Layout.fillWidth: true
-                required property var modelData
-                SettingText { text: section.modelData.title; color: Theme.textPrimary }
-                VisageComboBox {
-                    Layout.fillWidth: true
-                    model: root.audioNodes.filter(node => !node.isStream && node.isSink === section.modelData.sink)
-                    textRole: "description"
-                    currentIndex: model.indexOf(section.modelData.current)
-                    onActivated: index => {
-                        if (section.modelData.sink)
-                            Pipewire.preferredDefaultAudioSink = model[index];
-                        else
-                            Pipewire.preferredDefaultAudioSource = model[index];
-                    }
-                }
-                AudioVolumeRow { Layout.fillWidth: true; node: section.modelData.current; label: Language.text("Громкость") }
+                model: root.audioNodes.filter(node => !node.isStream && !node.isSink)
+                textRole: "description"
+                currentIndex: model.indexOf(Pipewire.defaultAudioSource)
+                onActivated: index => Pipewire.preferredDefaultAudioSource = model[index]
             }
+            AudioVolumeRow { Layout.fillWidth: true; node: Pipewire.defaultAudioSource; label: Language.text("Громкость") }
         }
         VisageSwitch {
             text: Language.text("Звук уведомлений")

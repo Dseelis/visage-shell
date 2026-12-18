@@ -250,7 +250,7 @@ Variants {
                 symbol: audio?.muted || percent === 0 ? "mute" : "audio"
                 percent: Pipewire.ready && audio ? audio.muted ? 0 : Math.round(audio.volume * 100) : -1
                 Accessible.role: Accessible.Button
-                Accessible.description: Language.text("Громкость приложений")
+                Accessible.description: Language.text("Устройство вывода")
                 Accessible.onPressAction: mixer.toggle()
 
                 TapHandler { onTapped: mixer.toggle() }
@@ -260,6 +260,7 @@ Variants {
                     button: volumeIndicator
                     atBottom: bar.atBottom
                     onEqualizerRequested: bars.settingsRequested("audio-equalizer")
+                    onBluetoothRequested: bars.settingsRequested("bluetooth")
                     onVisibleChanged: bar.setPopup(mixer, visible)
                     Component.onDestruction: bar.setPopup(mixer, false)
                 }

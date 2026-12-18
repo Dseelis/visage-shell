@@ -13,6 +13,7 @@ BarPopup {
 
     required property Item button
     signal equalizerRequested()
+    signal bluetoothRequested()
 
     readonly property var streams: visible && Pipewire.ready ? Pipewire.nodes.values.filter(node =>
         node?.type === PwNodeType.AudioOutStream && !!node.audio) : []
@@ -29,7 +30,7 @@ BarPopup {
     animatedContent: card
     target: button
     popupWidth: 396
-    popupHeight: heading.implicitHeight + scroll.Layout.preferredHeight + equalizer.implicitHeight + 4 * Theme.spacing.md
+    popupHeight: scroll.Layout.preferredHeight + equalizer.implicitHeight + 3 * Theme.spacing.md
 
     onVisibleChanged: if (visible) card.forceActiveFocus()
 
@@ -47,16 +48,6 @@ BarPopup {
             anchors.margins: Theme.spacing.md
             spacing: Theme.spacing.md
 
-            Text {
-                id: heading
-                Layout.fillWidth: true
-                text: Language.text("Громкость приложений")
-                font.family: Theme.headingFamily
-                font.pixelSize: Theme.fontSize.lg
-                font.weight: Font.DemiBold
-                color: Theme.textPrimary
-            }
-
             ScrollView {
                 id: scroll
                 Layout.fillWidth: true
@@ -70,6 +61,20 @@ BarPopup {
                     id: content
                     width: scroll.availableWidth
                     spacing: Theme.spacing.sm
+
+                    AudioOutputPicker {
+                        Layout.fillWidth: true
+                        active: root.visible
+                        onBluetoothRequested: {
+                            root.hidePopup();
+                            root.bluetoothRequested();
+                        }
+                    }
+
+                    SettingText {
+                        text: Language.text("Громкость приложений")
+                        color: Theme.textPrimary
+                    }
 
                     SettingText {
                         visible: !root.playback.length

@@ -326,7 +326,7 @@ OverlayWindow {
                                     if (!root.open || root.activePage !== modelData.id || page.source.toString())
                                         return;
                                     const properties = Object.assign({}, modelData.properties || {});
-                                    if (modelData.id === "overview" || modelData.id === "store")
+                                    if (["overview", "store", "audio"].includes(modelData.id))
                                         properties.foreground = Qt.binding(() => root.open && root.activePage === modelData.id);
                                     if (modelData.id === "store")
                                         properties.category = Qt.binding(() => root.storeCategory);
