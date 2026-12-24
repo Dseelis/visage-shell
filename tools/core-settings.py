@@ -58,12 +58,13 @@ RANGES = {
     "bar.dockSize": (30, 80), "bar.margin": (0, 24), "bar.width": (55, 100), "bar.radius": (0, 36), "notifications.timeout": (1, 30),
     "clipboard.limit": (1, 100), "clipboard.days": (1, 90),
     "idle.lock": (0, 180), "idle.displayOff": (0, 180), "idle.suspend": (0, 180), "idle.screensaver": (0, 180),
+    "wallpaper.winterDriftHeight": (12, 80), "wallpaper.winterIntensity": (10, 120),
 }
 IDLE_ART_LIMIT = 8192
 
 
 def validate_setting(key, value):
-    if key in {"bar.cpuCatEnabled", "bar.workspaceKanji", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
+    if key in {"bar.cpuCatEnabled", "bar.workspaceKanji", "wallpaper.winterMode", "wallpaper.winterDrift", "wallpaper.winterWindowSnow", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
         raise ValueError(f"Invalid toggle for {key}")
     if key == "audio.equalizerBands" and (not isinstance(value, list) or len(value) != 10 or any(
             type(gain) not in (int, float) or not -12 <= gain <= 12 for gain in value)):

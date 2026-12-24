@@ -161,7 +161,12 @@ Singleton {
                 directory: "",
                 path: "",
                 fit: "cover",
-                ryokuTransition: "random"
+                ryokuTransition: "random",
+                winterMode: false,
+                winterDrift: false,
+                winterDriftHeight: 28,
+                winterIntensity: 45,
+                winterWindowSnow: false
             },
             bar: {
                 items: root.defaultBarItems,

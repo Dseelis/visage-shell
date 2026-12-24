@@ -80,14 +80,6 @@ Singleton {
         return hours + Language.text(" ч ") + minutes + Language.text(" мин");
     }
 
-    Timer {
-        interval: 2000
-        running: root.clients.length > 0
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!probe.running) probe.running = true
-    }
-
     onClientsChanged: {
         if (!clients.length) {
             previous = null;
@@ -101,15 +93,17 @@ Singleton {
 
     Process {
         id: probe
-        command: ["/usr/bin/python3", Quickshell.shellDir + "/tools/system-vitals.py"]
-        stdout: StdioCollector { id: output }
-        onExited: code => {
-            if (code !== 0)
-                return;
-            try {
-                root.record(JSON.parse(output.text));
-            } catch (error) {
-                console.warn("Visage system vitals: " + error);
+        command: ["/usr/bin/python3", Quickshell.shellDir + "/tools/system-vitals.py", "--stream", "2"]
+        running: root.clients.length > 0
+        stdout: SplitParser {
+            onRead: line => {
+                if (!line || !root.clients.length)
+                    return;
+                try {
+                    root.record(JSON.parse(line));
+                } catch (error) {
+                    console.warn("Visage system vitals: " + error);
+                }
             }
         }
     }

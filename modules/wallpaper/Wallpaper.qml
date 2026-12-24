@@ -155,6 +155,12 @@ Variants {
                     videoVolume: win.nativeWall ? ryogami.videoVolume : Ryogami.savedState.settings?.wallpaperVolume ?? 100
                     videoPaused: win.nativeWall ? ryogami.videoPaused : win.localVideoPaused
                 }
+
+                Loader {
+                    anchors.fill: parent
+                    active: Config.appearance.get("wallpaper.winterMode", false)
+                    sourceComponent: WinterSnow {}
+                }
             }
 
             TapHandler {

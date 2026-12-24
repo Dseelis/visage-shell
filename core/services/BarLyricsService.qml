@@ -46,7 +46,9 @@ Singleton {
     }
 
     function syncPosition() {
-        position = player ? player.position : 0;
+        const next = player ? player.position : 0;
+        if (next !== position)
+            position = next;
     }
 
     onTrackKeyChanged: {
@@ -64,7 +66,7 @@ Singleton {
     }
 
     Timer {
-        interval: 80
+        interval: 180
         running: (root.player?.isPlaying ?? false) && root.lines.length > 0
         repeat: true
         onTriggered: root.syncPosition()

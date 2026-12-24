@@ -1,6 +1,14 @@
 .pragma library
 
 const messages = {
+    "Зимний режим": {"en": "Winter Mode", "uk": "Зимовий режим"},
+    "Добавляет снег на слое обоев и опциональную невысокую насыпь внизу экрана.": {"en": "Adds snow on the wallpaper layer and an optional low snowdrift along the bottom edge.", "uk": "Додає сніг на шарі шпалер і необов'язковий невисокий замет унизу екрана."},
+    "Насыпь снега внизу экрана": {"en": "Bottom snowdrift", "uk": "Замет снігу внизу екрана"},
+    "Невысокий сугроб вдоль нижней кромки слоя обоев.": {"en": "A low snow bank along the bottom edge of the wallpaper layer.", "uk": "Невисокий замет уздовж нижнього краю шару шпалер."},
+    "Высота насыпи (пикс.)": {"en": "Snowdrift height (px)", "uk": "Висота замету (пікс.)"},
+    "Количество снежинок": {"en": "Snowflake count", "uk": "Кількість сніжинок"},
+    "Снег на окнах": {"en": "Snow on windows", "uk": "Сніг на вікнах"},
+    "Оседает на верхнем крае окон. Проведите мышкой, чтобы стряхнуть.": {"en": "Settles on the top edge of windows. Sweep the mouse over it to brush it off.", "uk": "Осідає на верхньому краї вікон. Проведіть мишкою, щоб струсити."},
     "Кандзи рабочих столов": {"en": "Workspace numerals in kanji", "uk": "Кандзі робочих столів"},
     "Показывает 一, 二, 三 вместо 1, 2, 3 на панели.": {"en": "Shows 一, 二, 三 instead of 1, 2, 3 in the bar.", "uk": "Показує 一, 二, 三 замість 1, 2, 3 на панелі."},
     "Кот-индикатор ЦП": {"en": "CPU Cat", "uk": "Кіт-індикатор ЦП"},

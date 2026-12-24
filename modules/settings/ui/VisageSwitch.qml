@@ -8,6 +8,10 @@ Switch {
     hoverEnabled: true
     padding: 2
     spacing: 10
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            Math.max(implicitContentWidth, indicator.implicitWidth) + leftPadding + rightPadding)
+    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                             Math.max(implicitContentHeight, indicator.implicitHeight) + topPadding + bottomPadding)
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSize.md
     opacity: enabled ? 1 : 0.55

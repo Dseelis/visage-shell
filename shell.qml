@@ -25,6 +25,7 @@ ShellRoot {
     property string activeOverlay: ""
     property string wallpaperOutput: ""
     property string overlayOutput: ""
+    property string pendingSettingsPage: ""
     property var wifiAccessPoint: null
     property bool setupFirstRun: false
     property bool setupOffered: false
@@ -114,8 +115,13 @@ ShellRoot {
     }
 
     function openSettings(page) {
-        if (page && !settings.navigate(page))
-            return false;
+        if (settingsLoader.item) {
+            if (page && !settingsLoader.item.navigate(page))
+                return false;
+            pendingSettingsPage = "";
+        } else {
+            pendingSettingsPage = page || "";
+        }
         activeOverlay = "settings";
         return true;
     }
@@ -267,13 +273,22 @@ ShellRoot {
     KeyboardOsd {}
     PictureInPictureOverlay {}
 
-    SettingsMenu {
-        id: settings
-        open: root.activeOverlay === "settings"
-        suppressFocus: polkit.active
-        onWidgetEditorRequested: root.toggleWidgetEditor("")
-        onSetupRequested: root.openSetup(false)
-        onCloseRequested: root.activeOverlay = ""
+    Loader {
+        id: settingsLoader
+        active: root.activeOverlay === "settings"
+        sourceComponent: SettingsMenu {
+            open: true
+            suppressFocus: polkit.active
+            onWidgetEditorRequested: root.toggleWidgetEditor("")
+            onSetupRequested: root.openSetup(false)
+            onCloseRequested: root.activeOverlay = ""
+            Component.onCompleted: {
+                if (root.pendingSettingsPage) {
+                    navigate(root.pendingSettingsPage);
+                    root.pendingSettingsPage = "";
+                }
+            }
+        }
     }
 
     Loader {
@@ -355,6 +370,12 @@ ShellRoot {
             onCloseRequested: root.activeOverlay = ""
             onDirectoriesRequested: root.openSettings("directories")
         }
+    }
+
+    Loader {
+        active: Config.appearance.get("wallpaper.winterMode", false)
+            && Config.appearance.get("wallpaper.winterWindowSnow", false)
+        sourceComponent: WindowSnow {}
     }
 
     PolkitDialog { id: polkit }

@@ -28,6 +28,7 @@ ColumnLayout {
     property bool cached: false
     property bool foreground: false
     property string activeSddm: ""
+    property var failedImages: ({})
     property int shown: 12
     readonly property var filtered: {
         const query = search.text.trim().toLocaleLowerCase();
@@ -85,6 +86,8 @@ ColumnLayout {
         failed = false;
         message = "";
         output = "";
+        if (operation === "refresh")
+            failedImages = ({});
         task.start(["visage-store", operation, key]);
     }
 
@@ -272,11 +275,18 @@ ColumnLayout {
                         Image {
                             id: artwork
                             anchors.fill: parent
-                            source: card.modelData.image
+                            source: card.modelData.image && !root.failedImages[card.modelData.image] ? card.modelData.image : ""
                             asynchronous: true
                             visible: status === Image.Ready
                             sourceSize.width: 480
                             fillMode: Image.PreserveAspectCrop
+                            onStatusChanged: {
+                                if (status === Image.Error && card.modelData.image) {
+                                    const next = Object.assign({}, root.failedImages);
+                                    next[card.modelData.image] = true;
+                                    root.failedImages = next;
+                                }
+                            }
                         }
                         Column {
                             anchors.centerIn: parent

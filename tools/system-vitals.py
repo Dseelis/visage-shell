@@ -91,4 +91,18 @@ def snapshot(proc=Path("/proc"), sysfs=Path("/sys/class")):
 
 
 if __name__ == "__main__":
-    print(json.dumps(snapshot()))
+    import sys
+
+    if len(sys.argv) >= 2 and sys.argv[1] == "--stream":
+        try:
+            interval = max(0.5, float(sys.argv[2])) if len(sys.argv) >= 3 else 2.0
+        except ValueError:
+            interval = 2.0
+        try:
+            while True:
+                print(json.dumps(snapshot()), flush=True)
+                time.sleep(interval)
+        except (BrokenPipeError, KeyboardInterrupt):
+            pass
+    else:
+        print(json.dumps(snapshot()))
