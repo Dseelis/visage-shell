@@ -1,5 +1,7 @@
 # Visage Shell
 
+**Русский** | [English](README.en.md)
+
 ![Иллюстрация темы Amaterasu — красное солнце над горами и воротами тории](assets/amaterasu.webp)
 
 **Amaterasu 天照** · Оболочка рабочего стола для Niri на Quickshell и Qt Quick.
