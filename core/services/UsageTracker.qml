@@ -112,10 +112,8 @@ Singleton {
         repeat: true
         onTriggered: {
             const win = Compositor.focusedWindow;
-            if (!win || !win.app_id || inactivity.isIdle || IdleActions.turnedOff) {
-                root.revision++;
+            if (!win || !win.app_id || inactivity.isIdle || IdleActions.turnedOff)
                 return;
-            }
             const key = root._dateKey(0);
             if (!root._days[key])
                 root._days[key] = {};

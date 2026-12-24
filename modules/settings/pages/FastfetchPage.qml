@@ -164,81 +164,155 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
+    // Card: Logo & key color
+    Rectangle {
         Layout.fillWidth: true
-        SettingText { text: Language.text("Логотип") }
-        VisageComboBox {
-            Layout.fillWidth: true
-            Accessible.name: Language.text("Логотип")
-            enabled: !!root.document && !job.running
-            model: root.choices
-            textRole: "label"
-            currentIndex: root.logoIndex()
-            onActivated: index => {
-                root.chooseLogo(index);
-                currentIndex = Qt.binding(() => root.logoIndex());
+        implicitHeight: appearanceCol.implicitHeight + Theme.spacing.lg * 2
+        radius: Theme.radius.lg
+        color: Theme.surfaceVariant
+        border.width: Theme.borderWidth
+        border.color: Theme.borderSubtle
+
+        ColumnLayout {
+            id: appearanceCol
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: Theme.spacing.lg }
+            spacing: Theme.spacing.md
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
+
+                SettingText {
+                    text: Language.text("Логотип")
+                    color: Theme.textPrimary
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: 130
+                }
+
+                VisageComboBox {
+                    Layout.fillWidth: true
+                    Accessible.name: Language.text("Логотип")
+                    enabled: !!root.document && !job.running
+                    model: root.choices
+                    textRole: "label"
+                    currentIndex: root.logoIndex()
+                    onActivated: index => {
+                        root.chooseLogo(index);
+                        currentIndex = Qt.binding(() => root.logoIndex());
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
+
+                SettingText {
+                    text: Language.text("Цвет подписей")
+                    color: Theme.textPrimary
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: 130
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
+                    radius: 12
+                    color: /^#[0-9a-fA-F]{6}$/.test(colorField.text.trim()) ? colorField.text.trim() : Theme.accent
+                    border.width: Theme.borderWidth
+                    border.color: Theme.borderStrong
+                }
+
+                VisageTextField {
+                    id: colorField
+                    Layout.fillWidth: true
+                    enabled: !!root.document && !job.running
+                    Accessible.name: Language.text("Цвет подписей")
+                    placeholderText: "#E49A82"
+                    text: root.colorOptions().keys ?? ""
+                    onEditingFinished: {
+                        root.commitColor();
+                        text = Qt.binding(() => root.colorOptions().keys ?? "");
+                    }
+                }
             }
         }
     }
 
-    RowLayout {
+    // Card: Fastfetch modules grid
+    Rectangle {
         Layout.fillWidth: true
-        SettingText { text: Language.text("Цвет подписей") }
-        VisageTextField {
-            id: colorField
-            Layout.fillWidth: true
-            enabled: !!root.document && !job.running
-            Accessible.name: Language.text("Цвет подписей")
-            placeholderText: "#E49A82"
-            text: root.colorOptions().keys ?? ""
-            onEditingFinished: {
-                root.commitColor();
-                text = Qt.binding(() => root.colorOptions().keys ?? "");
+        implicitHeight: modsCol.implicitHeight + Theme.spacing.lg * 2
+        radius: Theme.radius.lg
+        color: Theme.surfaceVariant
+        border.width: Theme.borderWidth
+        border.color: Theme.borderSubtle
+
+        ColumnLayout {
+            id: modsCol
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: Theme.spacing.lg }
+            spacing: Theme.spacing.sm
+
+            Text {
+                text: Language.text("Модули Fastfetch")
+                color: Theme.textPrimary
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize.md
+                font.weight: Font.DemiBold
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: width > 560 ? 3 : 2
+                columnSpacing: Theme.spacing.md
+                rowSpacing: Theme.spacing.xs
+
+                Repeater {
+                    model: root.modules
+                    VisageSwitch {
+                        required property var modelData
+                        text: modelData.label
+                        enabled: !!root.document && !job.running
+                        checked: root.visibleModules.some(module => root.kind(module) === modelData.id)
+                        onToggled: root.setModule(modelData.id, checked)
+                    }
+                }
             }
         }
     }
 
-    SettingText { text: Language.text("Модули Fastfetch") }
-    GridLayout {
-        Layout.fillWidth: true
-        columns: width > 560 ? 3 : 2
-        Repeater {
-            model: root.modules
-            VisageSwitch {
-                required property var modelData
-                text: modelData.label
-                enabled: !!root.document && !job.running
-                checked: root.visibleModules.some(module => root.kind(module) === modelData.id)
-                onToggled: root.setModule(modelData.id, checked)
-            }
-        }
-    }
-
+    // Actions row
     RowLayout {
         Layout.fillWidth: true
+        spacing: Theme.spacing.sm
+
         SettingButton {
             text: Language.text("Предпросмотр")
             enabled: !!root.document && !job.running
             onClicked: root.request("preview")
         }
+
         SettingButton {
             text: Language.text("Сохранить")
             filled: true
             enabled: !!root.document && (root.dirty || !root.version || colorField.text.trim() !== (root.colorOptions().keys ?? "")) && !job.running
             onClicked: root.request("save")
         }
+
         SettingButton {
             text: Language.text("Обновить")
             enabled: !job.running
             onClicked: root.request("status")
         }
-    }
 
-    SettingText {
-        Layout.fillWidth: true
-        visible: text !== ""
-        text: job.running ? Language.text("Загрузка…") : root.message
-        color: root.failed ? Theme.error : Theme.textSecondary
+        Item { Layout.fillWidth: true }
+
+        SettingText {
+            visible: text !== ""
+            Layout.fillWidth: false
+            text: job.running ? Language.text("Загрузка…") : root.message
+            color: root.failed ? Theme.error : Theme.textSecondary
+        }
     }
 
     Rectangle {

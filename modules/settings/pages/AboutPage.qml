@@ -1,19 +1,18 @@
 import QtQuick
-import qs.core.config
 import QtQuick.Layouts
-import QtQuick.Controls.Basic
 import Quickshell
-import "../ui"
+import qs.core.config
 import qs.core.theme
 import qs.core.utils
+import "../ui"
 
 ColumnLayout {
     id: root
     signal openPage(string page)
     signal setupRequested()
-    spacing: 16
+    spacing: Theme.spacing.md
 
-    readonly property string version: "v0.1rc"
+    readonly property string version: "v1 Mars"
     property var capabilities: null
     property var info: null
     property string error: ""
@@ -35,103 +34,126 @@ ColumnLayout {
         onFailed: message => root.error = message
     }
 
+    // Hero banner
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: hero.implicitHeight + 48
+        implicitHeight: hero.implicitHeight + 40
         radius: Theme.radius.xl
         color: Theme.accentContainer
+        border.width: Theme.borderWidth
+        border.color: Theme.accent
 
         ColumnLayout {
             id: hero
-            anchors.fill: parent
-            anchors.margins: 24
-            spacing: 5
+            anchors { verticalCenter: parent.verticalCenter; left: parent.left; right: parent.right; margins: 20 }
+            spacing: 4
 
             Text {
                 text: "Visage Shell"
-                color: Theme.textPrimary
+                color: Theme.onAccentContainer
                 font.family: Theme.fontFamily
-                font.pixelSize: 34
+                font.pixelSize: 30
                 font.weight: Font.DemiBold
             }
+
             Text {
-                text: root.version
-                color: Theme.textPrimary
+                text: root.version + " · Amaterasu 天照"
+                color: Theme.onAccentContainer
+                opacity: 0.85
                 font.family: Theme.fontMono
-                font.pixelSize: 14
+                font.pixelSize: Theme.fontSize.sm
             }
         }
     }
 
-
+    // Quick actions row
     RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.spacing.sm
+
         SettingButton {
+            Layout.fillWidth: true
+            filled: true
             text: Language.text("Перезагрузить Quickshell")
             onClicked: Qt.callLater(() => Quickshell.reload(true))
         }
+
         SettingButton {
+            Layout.fillWidth: true
             text: Language.text("Настройки Fastfetch")
             onClicked: root.openPage("fastfetch")
         }
-    }
 
-    SettingButton {
-        text: Language.text("Пройти настройку заново")
-        onClicked: root.setupRequested()
-    }
-
-    Repeater {
-        model: root.info ? [
-            { name: Language.text("Устройство"), value: root.info.device },
-            { name: Language.text("Операционная система"), value: root.info.os },
-            { name: Language.text("Ядро и архитектура"), value: [root.info.kernel, root.info.architecture].filter(Boolean).join(" · ") },
-            { name: Language.text("Процессор"), value: [root.info.cpu, root.info.threads ? root.info.threads + Language.text(" лог. потоков") : ""].filter(Boolean).join(" · ") },
-            { name: Language.text("Графика"), value: (root.info.gpus || []).join("\n") },
-            { name: Language.text("Доступная системе память"), value: root.info.memory ? root.info.memory + Language.text(" ГиБ") : "" },
-            { name: Language.text("Композитор"), value: root.info.niri },
-            { name: "Visage Core", value: root.capabilities?.version },
-            { name: Language.text("Зависимости"), value: root.capabilities ? Object.keys(root.capabilities.tools)
-                .map(tool => tool + " " + (root.capabilities.tools[tool] ? "✓" : "—")).join(" · ") : "" },
-            { name: Language.text("Интерфейс"), value: root.info.quickshell || "Quickshell · Qt Quick" }
-        ] : []
-
-        Rectangle {
-            required property var modelData
+        SettingButton {
             Layout.fillWidth: true
-            implicitHeight: details.implicitHeight + 24
-            radius: Theme.radius.lg
-            color: Theme.surfaceElevated
+            text: Language.text("Пройти настройку заново")
+            onClicked: root.setupRequested()
+        }
+    }
 
-            ColumnLayout {
-                id: details
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 4
+    // System specs grid
+    GridLayout {
+        Layout.fillWidth: true
+        visible: !!root.info
+        columns: width >= 540 ? 2 : 1
+        columnSpacing: Theme.spacing.sm
+        rowSpacing: Theme.spacing.sm
 
-                Text {
-                    text: modelData.name
-                    color: Theme.textSecondary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: modelData.value || Language.text("Нет данных")
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 15
-                    wrapMode: Text.Wrap
-                    textFormat: Text.PlainText
+        Repeater {
+            model: root.info ? [
+                { name: Language.text("Устройство"), value: root.info.device },
+                { name: Language.text("Операционная система"), value: root.info.os },
+                { name: Language.text("Ядро и архитектура"), value: [root.info.kernel, root.info.architecture].filter(Boolean).join(" · ") },
+                { name: Language.text("Процессор"), value: [root.info.cpu, root.info.threads ? root.info.threads + Language.text(" лог. потоков") : ""].filter(Boolean).join(" · ") },
+                { name: Language.text("Графика"), value: (root.info.gpus || []).join("\n") },
+                { name: Language.text("Доступная системе память"), value: root.info.memory ? root.info.memory + Language.text(" ГиБ") : "" },
+                { name: Language.text("Композитор"), value: root.info.niri },
+                { name: "Visage Core", value: root.capabilities?.version },
+                { name: Language.text("Интерфейс"), value: root.info.quickshell || "Quickshell · Qt Quick" },
+                { name: Language.text("Зависимости"), value: root.capabilities ? Object.keys(root.capabilities.tools)
+                    .map(tool => tool + " " + (root.capabilities.tools[tool] ? "✓" : "—")).join(" · ") : "" }
+            ] : []
+
+            Rectangle {
+                required property var modelData
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.fillHeight: true
+                implicitHeight: details.implicitHeight + 20
+                radius: Theme.radius.md
+                color: Theme.surfaceVariant
+                border.width: Theme.borderWidth
+                border.color: Theme.borderSubtle
+
+                ColumnLayout {
+                    id: details
+                    anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12 }
+                    spacing: 3
+
+                    Text {
+                        text: modelData.name
+                        color: Theme.textSecondary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize.xs
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: modelData.value || Language.text("Нет данных")
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize.sm
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                    }
                 }
             }
         }
     }
 
-    Text {
-        Layout.fillWidth: true
+    SettingText {
         visible: text.length > 0
         text: root.error || (root.info ? "" : Language.text("Чтение сведений о системе…"))
-        color: Theme.textSecondary
-        wrapMode: Text.Wrap
+        color: root.error ? Theme.error : Theme.textSecondary
     }
 }

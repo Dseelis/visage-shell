@@ -16,7 +16,7 @@ CLIPBOARD = runpy.run_path(str(TOOLS / "clipboard-store.py"))
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "my-de/appearance.json"
 STORE = runpy.run_path(str(TOOLS / "config-store.py"))
 LOCK = threading.RLock()
-VERSION = "0.1rc"
+VERSION = "v1 Mars"
 
 DESKTOP_METHODS = {
     "applications": "applications", "keyboard": "keyboard", "desktop": "desktop",

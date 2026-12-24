@@ -1,7 +1,6 @@
 import QtQuick
-import qs.core.config
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import qs.core.config
 import qs.core.compositor
 import qs.core.theme
 import qs.core.utils
@@ -9,7 +8,7 @@ import "../ui"
 
 ColumnLayout {
     id: root
-    spacing: 12
+    spacing: Theme.spacing.md
 
     property var catalog: []
     property var selected: []
@@ -48,35 +47,6 @@ ColumnLayout {
         onFailed: message => root.lightError = message
     }
 
-    Text {
-        text: Language.text("Подсветка клавиатуры")
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.pixelSize: 16
-    }
-
-    RowLayout {
-        visible: root.lightLevel >= 0
-        Repeater {
-            model: root.lightMaximum + 1
-            SettingButton {
-                required property int index
-                text: index === 0 ? Language.text("Выключена") : String(index)
-                selected: root.lightLevel === index
-                enabled: !light.running
-                onClicked: light.start(["keyboard-light", String(index)])
-            }
-        }
-    }
-
-    Text {
-        Layout.fillWidth: true
-        visible: !!root.lightError || (!light.running && root.lightLevel < 0)
-        text: root.lightError || Language.text("Подсветка клавиатуры недоступна.")
-        color: Theme.textSecondary
-        wrapMode: Text.Wrap
-    }
-
     DesktopSettingsJob {
         id: job
         onSucceeded: result => {
@@ -98,156 +68,234 @@ ColumnLayout {
         }
     }
 
-    Text {
+    // Card: Keyboard backlight
+    Rectangle {
         Layout.fillWidth: true
-        text: Language.text("Активная раскладка · ") + (Compositor.keyboardLayouts[Compositor.keyboardLayoutIndex] || Language.text("недоступна"))
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.pixelSize: 16
-        wrapMode: Text.Wrap
-    }
+        implicitHeight: lightCol.implicitHeight + Theme.spacing.lg * 2
+        radius: Theme.radius.lg
+        color: Theme.surfaceVariant
+        border.width: Theme.borderWidth
+        border.color: Theme.borderSubtle
 
-    SettingButton {
-        text: Language.text("Следующая раскладка") + (root.shortcut === "Alt+Shift" && !root.hasOverride ? "" : " · " + root.shortcut)
-        selected: true
-        enabled: Compositor.status === "connected" && Compositor.keyboardLayouts.length > 1
-        onClicked: Compositor.switchKeyboardLayout()
-    }
+        ColumnLayout {
+            id: lightCol
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: Theme.spacing.lg }
+            spacing: Theme.spacing.sm
 
-    RowLayout {
-        Layout.fillWidth: true
-
-        Text {
-            Layout.fillWidth: true
-            text: Language.text("Сочетание для переключения")
-            color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: 14
-            wrapMode: Text.Wrap
-        }
-
-        VisageComboBox {
-            model: root.shortcuts
-            currentIndex: root.shortcuts.indexOf(root.shortcut)
-            enabled: !job.running && count > 0
-            Accessible.name: Language.text("Сочетание для переключения раскладки")
-            palette.base: Theme.surface
-            palette.button: Theme.surfaceVariant
-            palette.buttonText: Theme.textPrimary
-            palette.text: Theme.textPrimary
-            palette.highlight: Theme.accentContainer
-            palette.highlightedText: Theme.textPrimary
-            onActivated: index => {
-                const choice = root.shortcuts[index];
-                currentIndex = Qt.binding(() => root.shortcuts.indexOf(root.shortcut));
-                if (choice !== root.shortcut)
-                    root.apply("shortcut", ["--shortcut", choice]);
-            }
-        }
-    }
-
-    Text {
-        Layout.fillWidth: true
-        text: root.selected.length === 1 ? Language.text("Для переключения добавьте ещё одну раскладку")
-            : root.selected.length > 1 ? Language.text("Раскладки в порядке переключения")
-            : (root.shortcut === "Alt+Shift"
-                ? Language.text("Чтобы включить Alt+Shift, добавьте от двух до четырёх раскладок.")
-                : Language.text("Niri использует системные раскладки. Для собственного списка добавьте от двух до четырёх раскладок."))
-        color: Theme.textSecondary
-        font.family: Theme.fontFamily
-        font.pixelSize: 14
-        wrapMode: Text.Wrap
-    }
-
-    Repeater {
-        model: root.selected
-        RowLayout {
-            id: layoutRow
-            required property string modelData
-            required property int index
-            Layout.fillWidth: true
             Text {
-                Layout.fillWidth: true
-                text: layoutRow.index + 1 + ".  " + root.label(layoutRow.modelData)
+                text: Language.text("Подсветка клавиатуры")
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
-                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSize.md
+                font.weight: Font.DemiBold
             }
-            SettingButton {
-                text: Language.text("Удалить")
-                enabled: !job.running
-                onClicked: root.selected = root.selected.filter(id => id !== layoutRow.modelData)
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.lightLevel >= 0
+                spacing: Theme.spacing.sm
+
+                Repeater {
+                    model: root.lightMaximum + 1
+                    SettingButton {
+                        required property int index
+                        Layout.fillWidth: true
+                        text: index === 0 ? Language.text("Выключена") : String(index)
+                        selected: root.lightLevel === index
+                        enabled: !light.running
+                        onClicked: light.start(["keyboard-light", String(index)])
+                    }
+                }
+            }
+
+            SettingText {
+                visible: !!root.lightError || (!light.running && root.lightLevel < 0)
+                text: root.lightError || Language.text("Подсветка клавиатуры недоступна.")
+                font.pixelSize: Theme.fontSize.xs
             }
         }
     }
 
-    VisageTextField {
-        id: search
+    // Card: Keyboard layouts
+    Rectangle {
         Layout.fillWidth: true
-        placeholderText: Language.text("Поиск раскладки или варианта")
-        color: Theme.textPrimary
-        placeholderTextColor: Theme.textSecondary
-        font.family: Theme.fontFamily
-        font.pixelSize: 14
-        padding: 12
-        background: Rectangle {
-            color: Theme.surface
-            radius: Theme.radius.md
-            border.color: search.activeFocus ? Theme.focusRing : Theme.border
-        }
-    }
+        implicitHeight: layoutsCol.implicitHeight + Theme.spacing.lg * 2
+        radius: Theme.radius.lg
+        color: Theme.surfaceVariant
+        border.width: Theme.borderWidth
+        border.color: Theme.borderSubtle
 
-    VisageComboBox {
-        id: picker
-        Layout.fillWidth: true
-        enabled: !job.running && root.selected.length < 4 && count > 0
-        textRole: "name"
-        valueRole: "id"
-        model: {
-            const query = search.text.trim().toLowerCase();
-            return root.catalog.filter(item => !root.selected.includes(item.id)
-                && (item.id.includes(query) || item.name.toLowerCase().includes(query)));
-        }
-        palette.base: Theme.surface
-        palette.window: Theme.surface
-        palette.button: Theme.surfaceVariant
-        palette.buttonText: Theme.textPrimary
-        palette.text: Theme.textPrimary
-        palette.highlight: Theme.accentContainer
-        palette.highlightedText: Theme.textPrimary
-    }
+        ColumnLayout {
+            id: layoutsCol
+            anchors { top: parent.top; left: parent.left; right: parent.right; margins: Theme.spacing.lg }
+            spacing: Theme.spacing.md
 
-    RowLayout {
-        Layout.fillWidth: true
-        SettingButton {
-            text: Language.text("Добавить")
-            enabled: picker.enabled && picker.currentIndex >= 0
-            onClicked: root.selected = root.selected.concat(picker.currentValue)
-        }
-        Item { Layout.fillWidth: true }
-        SettingButton {
-            text: Language.text("Системные")
-            visible: root.hasOverride
-            enabled: !job.running
-            Accessible.description: Language.text("Вернуть раскладки из системной конфигурации Niri")
-            onClicked: root.apply("layouts", ["--system"])
-        }
-        SettingButton {
-            text: Language.text("Применить")
-            filled: true
-            enabled: !job.running && root.selected.length >= 2
-            onClicked: root.apply("layouts", root.selected)
-        }
-    }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
 
-    Text {
-        Layout.fillWidth: true
-        visible: text.length > 0
-        text: job.running ? Language.text("Загрузка…") : root.message
-        color: Theme.textSecondary
-        font.family: Theme.fontFamily
-        font.pixelSize: 14
-        wrapMode: Text.Wrap
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+
+                    Text {
+                        text: Language.text("Активная раскладка · ") + (Compositor.keyboardLayouts[Compositor.keyboardLayoutIndex] || Language.text("недоступна"))
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize.md
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+
+                    SettingText {
+                        text: root.selected.length === 1 ? Language.text("Для переключения добавьте ещё одну раскладку")
+                            : root.selected.length > 1 ? Language.text("Раскладки в порядке переключения")
+                            : (root.shortcut === "Alt+Shift"
+                                ? Language.text("Чтобы включить Alt+Shift, добавьте от двух до четырёх раскладок.")
+                                : Language.text("Niri использует системные раскладки. Для собственного списка добавьте от двух до четырёх раскладок."))
+                        font.pixelSize: Theme.fontSize.xs
+                    }
+                }
+
+                SettingButton {
+                    text: Language.text("Следующая раскладка")
+                    filled: true
+                    enabled: Compositor.status === "connected" && Compositor.keyboardLayouts.length > 1
+                    onClicked: Compositor.switchKeyboardLayout()
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
+
+                SettingText {
+                    text: Language.text("Сочетание для переключения")
+                    color: Theme.textPrimary
+                }
+
+                VisageComboBox {
+                    model: root.shortcuts
+                    currentIndex: root.shortcuts.indexOf(root.shortcut)
+                    enabled: !job.running && count > 0
+                    Accessible.name: Language.text("Сочетание для переключения раскладки")
+                    onActivated: index => {
+                        const choice = root.shortcuts[index];
+                        currentIndex = Qt.binding(() => root.shortcuts.indexOf(root.shortcut));
+                        if (choice !== root.shortcut)
+                            root.apply("shortcut", ["--shortcut", choice]);
+                    }
+                }
+            }
+
+            Repeater {
+                model: root.selected
+
+                Rectangle {
+                    id: layoutRow
+                    required property string modelData
+                    required property int index
+
+                    Layout.fillWidth: true
+                    implicitHeight: innerLayout.implicitHeight + 14
+                    radius: Theme.radius.md
+                    color: Theme.surface
+                    border.width: Theme.borderWidth
+                    border.color: Theme.borderSubtle
+
+                    RowLayout {
+                        id: innerLayout
+                        anchors { verticalCenter: parent.verticalCenter; left: parent.left; right: parent.right; margins: 10 }
+                        spacing: Theme.spacing.sm
+
+                        Text {
+                            text: (layoutRow.index + 1) + "."
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSize.sm
+                            font.weight: Font.Bold
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.label(layoutRow.modelData)
+                            color: Theme.textPrimary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize.sm
+                            elide: Text.ElideRight
+                        }
+
+                        SettingButton {
+                            text: Language.text("Удалить")
+                            enabled: !job.running
+                            onClicked: root.selected = root.selected.filter(id => id !== layoutRow.modelData)
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.borderSubtle
+            }
+
+            VisageTextField {
+                id: search
+                Layout.fillWidth: true
+                placeholderText: Language.text("Поиск раскладки или варианта")
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
+
+                VisageComboBox {
+                    id: picker
+                    Layout.fillWidth: true
+                    enabled: !job.running && root.selected.length < 4 && count > 0
+                    textRole: "name"
+                    valueRole: "id"
+                    model: {
+                        const query = search.text.trim().toLowerCase();
+                        return root.catalog.filter(item => !root.selected.includes(item.id)
+                            && (item.id.includes(query) || item.name.toLowerCase().includes(query)));
+                    }
+                }
+
+                SettingButton {
+                    text: Language.text("Добавить")
+                    enabled: picker.enabled && picker.currentIndex >= 0
+                    onClicked: root.selected = root.selected.concat(picker.currentValue)
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
+
+                SettingButton {
+                    text: Language.text("Применить")
+                    filled: true
+                    enabled: !job.running && root.selected.length >= 2
+                    onClicked: root.apply("layouts", root.selected)
+                }
+
+                SettingButton {
+                    text: Language.text("Системные")
+                    visible: root.hasOverride
+                    enabled: !job.running
+                    Accessible.description: Language.text("Вернуть раскладки из системной конфигурации Niri")
+                    onClicked: root.apply("layouts", ["--system"])
+                }
+
+                SettingText {
+                    visible: text.length > 0
+                    text: job.running ? Language.text("Загрузка…") : root.message
+                    font.pixelSize: Theme.fontSize.xs
+                }
+            }
+        }
     }
 }

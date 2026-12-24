@@ -176,6 +176,30 @@ ColumnLayout {
                 onMoved: temperatureDebounce.restart()
             }
 
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacing.sm
+
+                Repeater {
+                    model: [
+                        { label: "2700 K", value: 2700 },
+                        { label: "3400 K", value: 3400 },
+                        { label: "4200 K", value: 4200 },
+                        { label: "5000 K", value: 5000 }
+                    ]
+                    SettingButton {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        text: modelData.label
+                        selected: Math.round(temperature.value) === modelData.value
+                        onClicked: {
+                            temperature.value = modelData.value;
+                            Config.appearance.set("display.temperature", modelData.value);
+                        }
+                    }
+                }
+            }
+
             Timer {
                 id: temperatureDebounce
                 interval: 350

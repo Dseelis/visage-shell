@@ -83,7 +83,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                 }
                 SettingText {
-                    text: ["v0.1rc", root.system?.os].filter(Boolean).join("   ·   ")
+                    text: ["v1 Mars", root.system?.os].filter(Boolean).join("   ·   ")
                     color: Theme.amaterasu ? "#E0BCAB" : Theme.onAccentContainer
                     font.family: Theme.amaterasu ? Theme.fontMono : Theme.fontFamily
                 }
