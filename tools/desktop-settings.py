@@ -399,12 +399,24 @@ def keyboard(*args):
 
 def wallpaper_accent(path):
     from colorsys import rgb_to_hls, hls_to_rgb
-    from PIL import Image
+    try:
+        from PIL import Image
 
-    with Image.open(path) as image:
-        image.draft("RGB", (96, 96))
-        image.thumbnail((96, 96))
-        colors = image.convert("RGB").quantize(16).convert("RGB").getcolors(16)
+        with Image.open(path) as image:
+            image.draft("RGB", (96, 96))
+            image.thumbnail((96, 96))
+            colors = image.convert("RGB").quantize(16).convert("RGB").getcolors(16)
+    except ImportError:
+        if not shutil.which("magick"):
+            raise RuntimeError("Pillow or ImageMagick is required to read wallpaper colours")
+        pixels = subprocess.check_output(
+            ["magick", f"{path}[0]", "-thumbnail", "96x96>", "-colorspace", "sRGB",
+             "-depth", "8", "RGB:-"], stderr=subprocess.DEVNULL, timeout=10)
+        counts = {}
+        for index in range(0, len(pixels) - 2, 3):
+            rgb = tuple(pixels[index:index + 3])
+            counts[rgb] = counts.get(rgb, 0) + 1
+        colors = [(count, rgb) for rgb, count in counts.items()]
     candidates = []
     for count, rgb in colors or []:
         hue, lightness, saturation = rgb_to_hls(*(component / 255 for component in rgb))

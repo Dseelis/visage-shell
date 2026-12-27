@@ -26,8 +26,8 @@ Item {
     property bool locked: false
     property real pad: 0
     property string bg: "none"                 // none | card | glass
-    property real radiusOverride: -1           // -1 keeps Theme.radius
-    property real radius: slot.radiusOverride >= 0 ? slot.radiusOverride : Theme.radius
+    property real radiusOverride: -1           // -1 keeps Theme.radiusWidget
+    property real radius: slot.radiusOverride >= 0 ? slot.radiusOverride : Theme.radiusWidget
     property real gridSize: 32
     property bool snapEnabled: true
     property real zoneMargin: 64
@@ -553,7 +553,7 @@ Item {
         }
         layer.enabled: !slot.contentManagesOwnEffects
             && !slot.resizing
-            && (slot.inkMaskOn || (!Performance.shadowsDisabled && slot.bg === "none"))
+            && (slot.inkMaskOn || (!Performance.shadowsDisabled && slot.bg === "none" && !slot.cardWidget))
         layer.smooth: true
         layer.effect: slot.inkMaskOn ? recolorFx : shadowFx
     }

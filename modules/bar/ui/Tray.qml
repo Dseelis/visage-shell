@@ -26,6 +26,11 @@ RowLayout {
         return item.id || item.title;
     }
 
+    function label(item) {
+        return String(item.title || item.id || "").replace(/_status_icon_\d+$/, "")
+            .replace(/^TelegramDesktop$/, "Telegram").replace(/^discord$/, "Discord");
+    }
+
     function isPinned(item) {
         return pinned.includes(key(item));
     }
@@ -225,7 +230,7 @@ RowLayout {
 
                                     Text {
                                         Layout.fillWidth: true
-                                        text: row.modelData.title || row.modelData.id
+                                        text: root.label(row.modelData)
                                         color: Theme.textPrimary
                                         elide: Text.ElideRight
                                         verticalAlignment: Text.AlignVCenter

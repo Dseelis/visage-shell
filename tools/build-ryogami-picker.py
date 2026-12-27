@@ -1,4 +1,4 @@
-"""Build the Ryoku picker with the Qt SDK already on CachyOS."""
+"""Build the vendored wallpaper picker for Visage with the available Qt SDK."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 MODULE = "Ryoku.Ryogami"
 SINGLETONS = ("Daemon", "GpuDevices", "Library", "Settings", "Tasks")
 TYPES = ("CardField", "LibraryView", "RemoteResults", "SettingValue")
+SOURCE = Path(__file__).resolve().parent.parent / "vendor/ryogami"
 
 
 def run(*args, cwd=None):
@@ -134,9 +135,9 @@ def configure_picker_filters(module):
     bar.write_text(text)
 
 
-def build(source, output):
-    picker = source / "ryoku/shell/ryogami/picker"
-    ui = source / "ryoku/ui/Singletons"
+def build(output):
+    picker = SOURCE / "picker"
+    ui = SOURCE / "Singletons"
     module = output / "qml/Ryoku/Ryogami"
     work = output / "build"
     module.mkdir(parents=True, exist_ok=True)
@@ -171,7 +172,7 @@ def build(source, output):
             qmldir.append(f"{singleton}{file.stem} 1.0 {file.name}")
     configure_picker_tabs(module)
     configure_picker_filters(module)
-    brand = source / "ryoku/assets/brand/logo-mark-v2.png"
+    brand = SOURCE / "assets/brand/logo-mark-v2.png"
     ET.SubElement(qml_resource, "file", alias="brand/logo-mark.png").text = str(brand)
     (module / "brand").mkdir(exist_ok=True)
     shutil.copyfile(brand, module / "brand/logo-mark.png")
@@ -202,7 +203,7 @@ QtObject {
     scope.write_text(scope.read_text().replace("function onActiveChanged() { shell.reportState() }",
         "function onActiveChanged() { shell.reportState(); if (picker.active) quitGrace.stop(); else if (shell._startVisible) quitGrace.restart() }")
         .replace("    Picker { id: picker }", "    Picker { id: picker }\n    Timer { id: quitGrace; interval: 450; onTriggered: Qt.quit() }"))
-    table = picker.parent / "daemon/settings_schema_table.go"
+    table = SOURCE / "settings_schema_table.go"
     (output / "schema.json").write_text(json.dumps(settings_schema(table.read_text())))
 
     native = work / "src"
@@ -271,7 +272,6 @@ RESOURCES += picker.qrc
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("checkout", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    build(args.checkout.resolve(), args.output.resolve())
+    build(args.output.resolve())

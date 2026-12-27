@@ -49,10 +49,7 @@ Singleton {
     }
 
     function togglePicker(output) {
-        if (nativeAvailable) {
-            if (!launch.running)
-                launch.running = true;
-        } else if (localAvailable) {
+        if (localAvailable) {
             if (localPicker.running) {
                 closing = true;
                 localPicker.running = false;
@@ -62,6 +59,9 @@ Singleton {
                 closing = false;
                 localPicker.running = true;
             }
+        } else if (nativeAvailable) {
+            if (!launch.running)
+                launch.running = true;
         } else {
             return false;
         }
@@ -73,16 +73,6 @@ Singleton {
             return JSON.parse(file.text());
         } catch (_) {
             return {};
-        }
-    }
-
-    Connections {
-        target: Theme
-        function onAmaterasuChanged() {
-            if (!Theme.amaterasu && localPicker.running) {
-                root.closing = true;
-                localPicker.running = false;
-            }
         }
     }
 
@@ -106,7 +96,7 @@ Singleton {
 
     Process {
         running: true
-        command: ["sh", "-c", "test -r /usr/lib/qt6/qml/Ryoku/Ryogami/qmldir && test -r /usr/share/ryogami/shell.qml && command -v ryogami"]
+        command: ["sh", "-c", "test -r /usr/lib/qt6/qml/Ryoku/Ryogami/qmldir && test -r /usr/share/ryogami/shell.qml && command -v ryogami && systemctl --user cat ryogami.service >/dev/null 2>&1"]
         stdout: StdioCollector { id: path }
         onExited: code => root.executable = code === 0 ? path.text.trim() : ""
     }

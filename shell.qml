@@ -1,3 +1,4 @@
+//@ pragma IconTheme Papirus-Dark
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -74,7 +75,7 @@ ShellRoot {
     }
 
     function toggleWallpaperPicker(output) {
-        if (Theme.amaterasu && Ryogami.togglePicker(output)) {
+        if (Ryogami.togglePicker(output)) {
             activeOverlay = "";
             return;
         }

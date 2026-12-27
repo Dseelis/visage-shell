@@ -12,7 +12,8 @@ ColumnLayout {
         stats: "Состояние системы",
         notes: "Заметки",
         dayprogress: "Ход дня",
-        shape: "Фигура"
+        shape: "Фигура",
+        ailimits: "AI Лимиты"
     })
 
     SettingText { text: Language.text("Перемещайте виджеты мышью. Ctrl и колесо меняют размер.") }

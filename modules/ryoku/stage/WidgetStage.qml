@@ -33,7 +33,8 @@ FocusScope {
         stats: ["Состояние системы", "system"],
         notes: ["Заметки", "clipboard"],
         dayprogress: ["Ход дня", "sun"],
-        shape: ["Фигура", "appearance"]
+        shape: ["Фигура", "appearance"],
+        ailimits: ["AI Лимиты", "applications"]
     })
     readonly property var geometry: Geometry.viewportGeometry({
         screenWidth: width, screenHeight: height, drawerWidth: Math.min(310, Math.floor(width * 0.39)),

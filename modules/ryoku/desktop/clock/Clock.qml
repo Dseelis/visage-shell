@@ -33,22 +33,25 @@ Item {
     readonly property bool hasDate: Config.dateShow && dateItem !== null
     readonly property real dw: clock.hasDate ? dateItem.implicitWidth : 0
     readonly property real dh: clock.hasDate ? dateItem.implicitHeight : 0
-    readonly property real gap: (clock.hasDate && clock.dh > 0) ? Math.round(14 * clock.s) : 0
+    readonly property bool isDigital: Config.clockDesign === "digital"
+    readonly property real topTrim: clock.isDigital ? Math.round(10 * clock.s) : 0
+    readonly property real bottomPad: clock.isDigital ? Math.round(12 * clock.s) : 0
+    readonly property real gap: (clock.hasDate && clock.dh > 0) ? Math.round((clock.isDigital ? 6 : 14) * clock.s) : 0
 
     implicitWidth: Math.max(1, Math.max(clock.fw, clock.dw))
-    implicitHeight: Math.max(1, clock.fh + clock.gap + clock.dh)
+    implicitHeight: Math.max(1, clock.fh - clock.topTrim + clock.gap + clock.dh + clock.bottomPad)
 
     Loader {
         id: faceLoader
         x: (clock.implicitWidth - clock.fw) / 2
-        y: 0
+        y: -clock.topTrim
         sourceComponent: clock.faceFor(Config.clockDesign)
     }
 
     Loader {
         id: dateLoader
         x: (clock.implicitWidth - clock.dw) / 2
-        y: clock.fh + clock.gap
+        y: clock.fh - clock.topTrim + clock.gap
         active: Config.dateShow
         visible: Config.dateShow
         sourceComponent: Config.dateShow ? clock.dateFor(Config.dateDesign) : null

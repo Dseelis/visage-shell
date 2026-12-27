@@ -15,6 +15,7 @@ Item {
     property bool showWeekNumbers: true
     property string holidayRegion: ""
     property bool active: true
+    property bool managesOwnEffects: true
     property real s: 1
     property real underL: Scheme.wallLstar
     property Item wallpaperSource: null

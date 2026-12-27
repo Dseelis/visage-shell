@@ -62,11 +62,11 @@ def count(usage, key):
 def codex_usage(root, cutoff, now):
     totals = [0, 0, 0]
     available = False
-    recent_limits = {}
+    latest_limits = (0, None)
     history_cutoff = min(cutoff, now - 7 * 86400)
     for path in recent_files(root, "rollout-*.jsonl", history_cutoff):
         latest = baseline = None
-        windows_seen = set()
+        seen_limits = False
         for stamp, event in events(path, b'"token_count"'):
             if stamp < history_cutoff:
                 break
@@ -82,13 +82,10 @@ def codex_usage(root, cutoff, now):
                 latest = usage
             limits = payload.get("rate_limits")
             if isinstance(limits, dict) and limits.get("limit_id") in (None, "codex"):
-                for label in ("primary", "secondary"):
-                    window = limits.get(label)
-                    if isinstance(window, dict):
-                        windows_seen.add(label)
-                        if stamp > recent_limits.get(label, (0, {}))[0]:
-                            recent_limits[label] = (stamp, window)
-            if stamp < cutoff and len(windows_seen) == 2 and (latest is None or baseline is not None):
+                seen_limits = True
+                if stamp > latest_limits[0]:
+                    latest_limits = (stamp, limits)
+            if stamp < cutoff and seen_limits and (latest is None or baseline is not None):
                 break
         if latest is not None:
             available = True
@@ -101,12 +98,21 @@ def codex_usage(root, cutoff, now):
             totals[2] += output
 
     meters = []
-    for _, window in recent_limits.values():
-        used, minutes, reset = (window.get(key) for key in ("used_percent", "window_minutes", "resets_at"))
-        if type(used) in (int, float) and 0 <= used and type(minutes) is int and minutes > 0:
-            if type(reset) in (int, float) and reset > now:
-                meters.append({"minutes": minutes, "remaining": max(0, 100 - used)})
-    return available, totals, sorted(meters, key=lambda item: item["minutes"])
+    plan = None
+    snapshot = latest_limits[1]
+    if isinstance(snapshot, dict):
+        plan_type = snapshot.get("plan_type")
+        if isinstance(plan_type, str) and plan_type:
+            plan = plan_type
+        for label in ("primary", "secondary"):
+            window = snapshot.get(label)
+            if not isinstance(window, dict):
+                continue
+            used, minutes, reset = (window.get(key) for key in ("used_percent", "window_minutes", "resets_at"))
+            if type(used) in (int, float) and 0 <= used and type(minutes) is int and minutes > 0:
+                if type(reset) in (int, float) and reset > now:
+                    meters.append({"minutes": minutes, "remaining": max(0, 100 - used), "resets_at": reset})
+    return available, totals, sorted(meters, key=lambda item: item["minutes"]), plan
 
 
 def claude_usage(root, cutoff):
@@ -153,7 +159,7 @@ def claude_limits(path, now):
             except (KeyError, ValueError, TypeError, AttributeError):
                 continue
             if reset > now and type(used) in (int, float) and 0 <= used:
-                meters.append({"minutes": minutes, "remaining": max(0, 100 - used)})
+                meters.append({"minutes": minutes, "remaining": max(0, 100 - used), "resets_at": reset})
             break
     return meters
 
@@ -162,12 +168,14 @@ def usage(provider):
     now = datetime.now()
     cutoff = datetime.combine(date.today(), time.min).timestamp()
     root = PROVIDERS[provider]
-    available, totals, meters = (codex_usage(root, cutoff, now.timestamp())
-                                 if provider == "codex" else claude_usage(root, cutoff))
-    if provider == "claude":
+    plan = None
+    if provider == "codex":
+        available, totals, meters, plan = codex_usage(root, cutoff, now.timestamp())
+    else:
+        available, totals, meters = claude_usage(root, cutoff)
         meters = claude_limits(CLAUDE_LIMITS, now.timestamp())
     return {"available": available, "input": totals[0], "cached": totals[1],
-            "output": totals[2], "tokens": sum(totals), "limits": meters}
+            "output": totals[2], "tokens": sum(totals), "limits": meters, "plan": plan}
 
 
 if __name__ == "__main__":

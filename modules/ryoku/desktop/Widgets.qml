@@ -7,6 +7,7 @@ import "stats"
 import "notes"
 import "dayprogress"
 import "shape"
+import "ailimits"
 import "../stage" as Stage
 
 Item {
@@ -107,6 +108,7 @@ Item {
                         case "notes": return notesFace;
                         case "dayprogress": return progressFace;
                         case "shape": return shapeFace;
+                        case "ailimits": return ailimitsFace;
                         }
                         return null;
                     }
@@ -142,6 +144,7 @@ Item {
                     }
                     Component { id: progressFace; DayProgressWidget { s: widgetFace.s; underL: widgetFace.underL; inkColorA: widgetFace.inkColorA } }
                     Component { id: shapeFace; ShapeWidget { s: widgetFace.s; underL: widgetFace.underL; inkColorA: widgetFace.inkColorA } }
+                    Component { id: ailimitsFace; AiLimitsWidget { s: widgetFace.s; underL: widgetFace.underL; inkColorA: widgetFace.inkColorA } }
                 }
             }
 

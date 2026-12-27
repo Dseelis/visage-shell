@@ -31,7 +31,11 @@ Button {
     }
 
     function windowLabel(minutes) {
-        return minutes === 10080 ? Language.text("7 дней") : Math.round(minutes / 60) + Language.text(" ч");
+        if (minutes >= 43200)
+            return Language.text("30 дней");
+        if (minutes === 10080)
+            return Language.text("7 дней");
+        return Math.round(minutes / 60) + Language.text(" ч");
     }
 
     function refresh() {
@@ -73,7 +77,7 @@ Button {
     Timer {
         interval: popup.visible ? 30000 : 60000
         repeat: true
-        running: root.visible
+        running: true
         onTriggered: root.refresh()
     }
 

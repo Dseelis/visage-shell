@@ -1,6 +1,12 @@
 .pragma library
 
 const messages = {
+    "AI Лимиты": {"en": "AI Limits", "uk": "AI Ліміти"},
+    "30 дней": {"en": "30 days", "uk": "30 днів"},
+    " дн.": {"en": " d", "uk": " дн."},
+    "до ": {"en": "until ", "uk": "до "},
+    "Ошибка чтения данных": {"en": "Failed to read data", "uk": "Помилка читання даних"},
+    "Не сохранять пароли и чувствительные данные в историю.": {"en": "Do not save passwords and sensitive data to history.", "uk": "Не зберігати паролі та чутливі дані в історію."},
     "Зимний режим": {"en": "Winter Mode", "uk": "Зимовий режим"},
     "Добавляет снег на слое обоев и опциональную невысокую насыпь внизу экрана.": {"en": "Adds snow on the wallpaper layer and an optional low snowdrift along the bottom edge.", "uk": "Додає сніг на шарі шпалер і необов'язковий невисокий замет унизу екрана."},
     "Насыпь снега внизу экрана": {"en": "Bottom snowdrift", "uk": "Замет снігу внизу екрана"},

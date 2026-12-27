@@ -48,12 +48,12 @@ Variants {
         Ryoku.RyogamiWallpaper {
             id: ryogami
             screen: win.modelData
-            subscribed: Theme.amaterasu && Ryogami.nativeAvailable
+            subscribed: Ryogami.nativeAvailable && !Ryogami.localAvailable
         }
 
-        readonly property bool nativeWall: Theme.amaterasu && Ryogami.nativeAvailable && ryogami.reloadReady
+        readonly property bool nativeWall: Ryogami.nativeAvailable && !Ryogami.localAvailable && ryogami.reloadReady
             && !!ryogami.wallpaperPath
-        readonly property var localRyogamiFrame: Theme.amaterasu && Ryogami.localAvailable
+        readonly property var localRyogamiFrame: Ryogami.localAvailable
             ? Ryogami.frameFor(modelData.name, workspace) : null
         readonly property bool localVideo: !nativeWall && !!localRyogamiFrame?.videoPath
         readonly property bool pauseLocalVideo: localVideo && Ryogami.shouldPause(modelData.name)
@@ -109,9 +109,9 @@ Variants {
 
         onDisplayedWallpaperChanged: {
             const choice = Config.appearance.get("wallpaper.ryokuTransition", "random");
-            const names = RyokuTransitions.names;
+            const names = choice === "random" ? RyokuTransitions.gentleNames : RyokuTransitions.names;
             const shader = choice === "random" ? names[Math.floor(Math.random() * names.length)] : choice;
-            localTransition = names.includes(shader) ? {shader: shader, durationMs: 900} : null;
+            localTransition = names.includes(shader) ? {shader: shader, durationMs: 650} : null;
         }
 
         Item {

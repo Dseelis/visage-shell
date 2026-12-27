@@ -5,7 +5,7 @@ import qs.core.config as Visage
 QtObject {
     id: root
 
-    readonly property var types: ["clock", "calendar", "stats", "notes", "dayprogress", "shape"]
+    readonly property var types: ["clock", "calendar", "stats", "notes", "dayprogress", "shape", "ailimits"]
     readonly property var values: Visage.Config.appearance.get("widgets.ryoku", {})
     readonly property var defaults: ({
         clock: {Anchor: "top-left", Scale: 1, Design: "digital", Accent: "palette", Seconds: false, Date: true, DateDesign: "inline", Hours24: true},
@@ -13,7 +13,8 @@ QtObject {
         stats: {Anchor: "bottom-left", Scale: 0.55},
         notes: {Anchor: "center-right", Scale: 1, Width: 260, Height: 180},
         dayprogress: {Anchor: "bottom-right", Scale: 1, Style: "ring", ShowDate: true},
-        shape: {Anchor: "center", Scale: 1, Kind: "ring", Outline: false}
+        shape: {Anchor: "center", Scale: 1, Kind: "ring", Outline: false},
+        ailimits: {Anchor: "center-left", Scale: 1}
     })
 
     readonly property string clockDesign: get("clockDesign")
