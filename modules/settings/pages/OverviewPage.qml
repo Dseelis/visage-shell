@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import qs.components
@@ -25,44 +26,64 @@ ColumnLayout {
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     Rectangle {
+        id: heroCard
         Layout.fillWidth: true
         implicitHeight: Math.max(Theme.amaterasu ? 228 : 148, heading.implicitHeight + 44)
         radius: Theme.radius.xl
         color: Theme.amaterasu ? "#241A19" : Theme.accentContainer
         clip: true
 
-        Image {
-            anchors.fill: parent
-            source: Theme.amaterasu ? "file://" + Quickshell.shellPath("assets/amaterasu.webp") : ""
-            visible: Theme.amaterasu && customHero.status !== Image.Ready
-            asynchronous: true
-            fillMode: Image.PreserveAspectCrop
-            horizontalAlignment: Image.AlignRight
-        }
-
-        Image {
-            id: customHero
-            anchors.fill: parent
-            visible: Theme.amaterasu && status === Image.Ready
-            source: {
-                if (!Theme.amaterasu || !root.heroPath)
-                    return "";
-                const path = root.heroPath.startsWith("~/") ? Quickshell.env("HOME") + root.heroPath.slice(1) : root.heroPath;
-                return "file://" + path.split("/").map(encodeURIComponent).join("/");
-            }
-            asynchronous: true
-            fillMode: Image.PreserveAspectCrop
-            horizontalAlignment: Image.AlignRight
-        }
-
         Rectangle {
+            id: heroMask
+            anchors.fill: parent
+            radius: heroCard.radius
+            color: "black"
+            layer.enabled: true
+            visible: false
+        }
+
+        Item {
+            id: heroMedia
             anchors.fill: parent
             visible: Theme.amaterasu
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "#ED1B1313" }
-                GradientStop { position: 0.53; color: "#B21B1313" }
-                GradientStop { position: 0.83; color: "#001B1313" }
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: heroMask
+            }
+
+            Image {
+                anchors.fill: parent
+                source: Theme.amaterasu ? "file://" + Quickshell.shellPath("assets/amaterasu.webp") : ""
+                visible: customHero.status !== Image.Ready
+                asynchronous: true
+                fillMode: Image.PreserveAspectCrop
+                horizontalAlignment: Image.AlignRight
+            }
+
+            Image {
+                id: customHero
+                anchors.fill: parent
+                visible: status === Image.Ready
+                source: {
+                    if (!Theme.amaterasu || !root.heroPath)
+                        return "";
+                    const path = root.heroPath.startsWith("~/") ? Quickshell.env("HOME") + root.heroPath.slice(1) : root.heroPath;
+                    return "file://" + path.split("/").map(encodeURIComponent).join("/");
+                }
+                asynchronous: true
+                fillMode: Image.PreserveAspectCrop
+                horizontalAlignment: Image.AlignRight
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#ED1B1313" }
+                    GradientStop { position: 0.53; color: "#B21B1313" }
+                    GradientStop { position: 0.83; color: "#001B1313" }
+                }
             }
         }
 
@@ -83,7 +104,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                 }
                 SettingText {
-                    text: ["v1 Mars", root.system?.os].filter(Boolean).join("   ·   ")
+                    text: ["v1.1 MARS", root.system?.os].filter(Boolean).join("   ·   ")
                     color: Theme.amaterasu ? "#E0BCAB" : Theme.onAccentContainer
                     font.family: Theme.amaterasu ? Theme.fontMono : Theme.fontFamily
                 }

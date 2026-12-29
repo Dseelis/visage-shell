@@ -18,6 +18,11 @@ ColumnLayout {
         selected: Config.splitClock
         onClicked: Config.appearance.set("bar.splitClock", !Config.splitClock)
     }
+    VisageSwitch {
+        text: Language.text("Разделители между элементами")
+        checked: Config.appearance.get("bar.separators", false)
+        onToggled: Config.appearance.set("bar.separators", checked)
+    }
     SettingText { text: Language.text("Расположение панели"); color: Theme.textPrimary }
     RowLayout {
         SettingButton {
@@ -33,7 +38,7 @@ ColumnLayout {
     }
     Repeater {
         model: [
-            { key: "height", label: Language.text("Высота"), min: 32, max: 72, fallback: 40 },
+            { key: "height", label: Language.text("Высота"), min: 24, max: 72, fallback: 40 },
             { key: "width", label: Language.text("Ширина панели, %"), min: 55, max: 100, fallback: 100 },
             { key: "margin", label: Language.text("Отступ панели"), min: 0, max: 24, fallback: 0 },
             { key: "radius", label: Language.text("Радиус углов"), min: 0, max: 36, fallback: Theme.radius.lg }
@@ -55,8 +60,8 @@ ColumnLayout {
         enabled: !Config.appearance.get("bar.edgeFlow", false)
         SettingText { text: Language.text("Форма панели") }
         VisageComboBox {
-            readonly property var shapes: ["islands", "flat", "rounded", "inner", "flare"]
-            model: ["Отдельные секции", "Прямые углы", "Все углы скруглены", "Со стороны рабочего стола", "Плавные края"].map(label => Language.text(label))
+            readonly property var shapes: ["islands", "flat", "rounded", "inner", "flare", "hug", "float"]
+            model: ["Отдельные секции", "Прямые углы", "Все углы скруглены", "Со стороны рабочего стола", "Плавные края", "Обтекание экрана (ii)", "Парящая (ii)"].map(label => Language.text(label))
             currentIndex: Math.max(0, shapes.indexOf(Config.appearance.get("bar.shape", "islands")))
             onActivated: index => Config.appearance.set("bar.shape", shapes[index])
         }

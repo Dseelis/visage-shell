@@ -17,24 +17,49 @@ Switch {
     opacity: enabled ? 1 : 0.55
 
     indicator: Rectangle {
-        implicitWidth: 38
-        implicitHeight: 23
+        implicitWidth: 46
+        implicitHeight: 26
         x: control.mirrored ? control.width - width - control.rightPadding : control.leftPadding
         y: (control.height - height) / 2
         radius: height / 2
         color: control.checked ? Theme.primary : control.hovered ? Theme.surfaceElevated : Theme.surfaceVariant
         border.color: control.visualFocus ? Theme.focusRing : control.checked ? Theme.primary : Theme.borderStrong
-        border.width: control.visualFocus ? 2 : 1
+        border.width: control.visualFocus ? 2 : control.checked ? 0 : 1.5
         Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.duration.fast } }
 
         Rectangle {
-            width: 15
-            height: 15
+            readonly property real thumbSize: control.pressed ? 22 : control.checked ? 20 : 14
+            width: thumbSize
+            height: thumbSize
             radius: height / 2
             anchors.verticalCenter: parent.verticalCenter
-            x: control.checked !== control.mirrored ? parent.width - width - 4 : 4
+            x: control.checked !== control.mirrored
+                ? parent.width - width - (control.pressed ? 2 : 3)
+                : (control.pressed ? 2 : 6)
             color: control.checked ? Theme.onPrimary : Theme.textSecondary
-            Behavior on x { NumberAnimation { duration: Theme.duration.fast } }
+            Behavior on width {
+                NumberAnimation {
+                    duration: Theme.duration.fast
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveBezier
+                }
+            }
+            Behavior on height {
+                NumberAnimation {
+                    duration: Theme.duration.fast
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveBezier
+                }
+            }
+            Behavior on x {
+                NumberAnimation {
+                    duration: Theme.duration.normal
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveBezier
+                }
+            }
+            Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
         }
     }
 

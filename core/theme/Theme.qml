@@ -120,7 +120,11 @@ Singleton {
     readonly property var spacing: ({ xs: 4, sm: 8, md: 12, lg: 16, xl: 24 })
     readonly property real radiusScale: Config.appearance.get("visual.radius", 1)
     readonly property var radius: ({
-        sm: radiusScale, md: 2 * radiusScale, lg: 3 * radiusScale, xl: 4 * radiusScale, full: 3 * radiusScale
+        sm: Math.round(8 * radiusScale),
+        md: Math.round(12 * radiusScale),
+        lg: Math.round(16 * radiusScale),
+        xl: Math.round(24 * radiusScale),
+        full: 9999
     })
     readonly property int borderWidth: Config.appearance.get("visual.borderWidth", 1)
 
@@ -128,12 +132,13 @@ Singleton {
     readonly property real motionFactor: Config.appearance.get("motion.factor", 1)
     readonly property real motionScale: reducedMotion ? 0 : motionFactor * (motionLevel === "half" ? 0.55 : 1)
     readonly property var duration: ({
-        fast: Math.round(120 * motionScale),
-        normal: Math.round(200 * motionScale),
-        slow: Math.round(320 * motionScale),
-        decorative: fullMotion ? Math.round(180 * motionScale) : 0
+        fast: Math.round(160 * motionScale),
+        normal: Math.round(260 * motionScale),
+        slow: Math.round(400 * motionScale),
+        decorative: fullMotion ? Math.round(220 * motionScale) : 0
     })
     readonly property int easing: Easing.OutCubic
+    readonly property var expressiveBezier: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
 
     // ===== Public API =====
     function setMode(m) {

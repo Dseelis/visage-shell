@@ -131,7 +131,7 @@ OverlayWindow {
                         Accessible.name: Language.text("Звук")
                         onClicked: if (root.sink?.audio) root.sink.audio.muted = !root.sink.audio.muted
                     }
-                    Slider {
+                    M3Slider {
                         Layout.fillWidth: true
                         value: root.sink?.audio?.volume ?? 0
                         Accessible.name: Language.text("Громкость")
@@ -143,7 +143,7 @@ OverlayWindow {
                     Layout.fillWidth: true
                     visible: ScreenBrightness.percent >= 0
                     ShellIcon { name: "sun" }
-                    Slider {
+                    M3Slider {
                         Layout.fillWidth: true
                         from: 1
                         to: 100

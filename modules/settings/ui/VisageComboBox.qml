@@ -35,6 +35,13 @@ ComboBox {
         rotation: control.popup.visible ? -90 : 90
         name: "forward"
         color: Theme.textSecondary
+        Behavior on rotation {
+            NumberAnimation {
+                duration: Theme.duration.normal
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.expressiveBezier
+            }
+        }
     }
 
     delegate: ItemDelegate {
@@ -43,21 +50,24 @@ ComboBox {
         readonly property bool selected: index === control.currentIndex
 
         width: ListView.view.width
-        implicitHeight: 34
+        implicitHeight: 36
         hoverEnabled: true
         highlighted: index === control.highlightedIndex
         text: control.textAt(index)
         font: control.font
 
         background: Rectangle {
-            radius: Theme.radius.sm
+            radius: Theme.radius.md
             color: option.highlighted || option.hovered ? Theme.interactiveHover
                 : option.selected ? Theme.accentContainer : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
         }
 
         contentItem: Text {
             text: option.text
-            font: option.font
+            font.family: option.font.family
+            font.pixelSize: option.font.pixelSize
+            font.weight: option.selected ? Font.Medium : Font.Normal
             color: option.selected ? Theme.onAccentContainer : Theme.textPrimary
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -67,17 +77,38 @@ ComboBox {
     popup: Popup {
         y: control.height + 4
         width: control.width
-        padding: 4
+        padding: 6
         topMargin: 6
         bottomMargin: 6
         implicitHeight: Math.min(288, contentItem.implicitHeight + topPadding + bottomPadding, control.Window.height - 12)
 
-        background: ControlSurface { color: Theme.surface }
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.duration.fast }
+                NumberAnimation {
+                    property: "y"
+                    from: control.height - 4
+                    to: control.height + 4
+                    duration: Theme.duration.normal
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.expressiveBezier
+                }
+            }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Math.round(Theme.duration.fast * 0.8) }
+        }
+
+        background: ControlSurface {
+            color: Theme.surface
+            radius: Theme.radius.lg
+        }
         contentItem: ListView {
             clip: true
             implicitHeight: contentHeight
             model: control.delegateModel
             currentIndex: control.highlightedIndex
+            spacing: 2
             ScrollIndicator.vertical: ScrollIndicator {}
         }
     }

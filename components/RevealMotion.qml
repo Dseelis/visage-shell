@@ -33,6 +33,7 @@ QtObject {
         from: 0
         to: 1
         duration: root.duration
-        easing.type: Theme.easing
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.expressiveBezier
     }
 }

@@ -6,7 +6,7 @@ import qs.core.utils
 
 ColumnLayout {
     id: root
-    readonly property string version: "v1 Mars"
+    readonly property string version: "v1.1 MARS"
     property var release: null
     property string updateError: ""
 

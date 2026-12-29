@@ -7,26 +7,38 @@ import qs.core.config
 import qs.components
 import qs.core.theme
 
-RowLayout {
+Item {
     id: root
 
     required property var window
+    property int itemHeight: 30
+    property int iconSize: 18
     readonly property bool atBottom: !!window.atBottom
     readonly property var items: SystemTray.items.values
     readonly property var pinned: Config.appearance.get("bar.trayPinned", [])
     readonly property bool hasItems: items.length > 0
+    readonly property var pinnedItems: items.filter(item => isPinned(item))
+    readonly property int gridCols: Math.max(1, Math.min(4, items.length))
+    readonly property int gridRows: Math.max(1, Math.ceil(items.length / gridCols))
+    readonly property int tileSize: 36
+    readonly property int tileGap: 6
+    readonly property int cardPad: 8
 
-    // Панель не должна автоматически скрываться, пока открыт список или любое меню значка.
+    // Keep the bar expanded while the tray drawer or any icon menu is open.
     property var activeMenus: []
+    property var hoveredItem: null
     readonly property bool popupOpen: popup.visible || activeMenus.length > 0
 
-    spacing: 4
+    implicitWidth: pill.implicitWidth
+    implicitHeight: root.itemHeight
 
     function key(item) {
-        return item.id || item.title;
+        return item ? (item.id || item.title) : "";
     }
 
     function label(item) {
+        if (!item)
+            return "";
         return String(item.title || item.id || "").replace(/_status_icon_\d+$/, "")
             .replace(/^TelegramDesktop$/, "Telegram").replace(/^discord$/, "Discord");
     }
@@ -38,7 +50,8 @@ RowLayout {
     function toggle(item) {
         const id = key(item);
         if (id)
-            Config.appearance.set("bar.trayPinned", pinned.includes(id) ? pinned.filter(value => value !== id)
+            Config.appearance.set("bar.trayPinned", pinned.includes(id)
+                ? pinned.filter(value => value !== id)
                 : pinned.concat(id));
     }
 
@@ -55,23 +68,27 @@ RowLayout {
     }
 
     Rectangle {
-        implicitWidth: pill.implicitWidth + 6
-        implicitHeight: 30
-        radius: Theme.radius.full
+        id: pill
+        anchors.centerIn: parent
+        implicitWidth: pillRow.implicitWidth + (root.itemHeight <= 22 ? 4 : 6)
+        implicitHeight: root.itemHeight
+        radius: height / 2
         color: Theme.surfaceVariant
 
         RowLayout {
-            id: pill
+            id: pillRow
             anchors.centerIn: parent
             spacing: 2
 
             Repeater {
-                model: root.items.filter(item => root.isPinned(item))
+                model: root.pinnedItems
                 TrayIcon {
                     id: pinnedIcon
                     required property var modelData
                     item: modelData
                     atBottom: root.atBottom
+                    buttonSize: Math.max(16, root.itemHeight - 4)
+                    iconSize: root.iconSize
                     pinned: true
                     canPin: !!root.key(modelData)
                     onPinToggled: root.toggle(modelData)
@@ -82,19 +99,29 @@ RowLayout {
 
             Rectangle {
                 id: expand
-                implicitWidth: 26
-                implicitHeight: 26
-                radius: Theme.radius.full
+                implicitWidth: Math.max(16, root.itemHeight - 4)
+                implicitHeight: Math.max(16, root.itemHeight - 4)
+                radius: height / 2
                 color: popup.visible ? Theme.accentContainer
                     : expandMouse.containsMouse ? Theme.interactiveHover : "transparent"
+
+                Behavior on color {
+                    ColorAnimation { duration: Theme.duration.fast }
+                }
 
                 ShellIcon {
                     anchors.centerIn: parent
                     name: "forward"
-                    size: 16
+                    size: Math.max(11, Math.round(root.iconSize * 0.78))
                     color: popup.visible ? Theme.onAccentContainer : Theme.textSecondary
                     rotation: popup.visible === root.atBottom ? 90 : -90
-                    Behavior on rotation { NumberAnimation { duration: Theme.duration.fast } }
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Theme.duration.normal
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.expressiveBezier
+                        }
+                    }
                 }
 
                 MouseArea {
@@ -113,178 +140,155 @@ RowLayout {
         animatedContent: card
         target: expand
         atBottom: root.atBottom
-        popupWidth: 300
-        popupHeight: Math.min(400, 64 + root.items.length * 42)
-        onClosing: root.closeRowMenus()
+        popupWidth: Math.max(132, root.gridCols * root.tileSize + (root.gridCols - 1) * root.tileGap + root.cardPad * 2)
+        popupHeight: Math.min(280, root.gridRows * root.tileSize + (root.gridRows - 1) * root.tileGap + root.cardPad * 2 + 44)
+        onClosing: {
+            root.closeRowMenus();
+            root.hoveredItem = null;
+        }
         onVisibleChanged: {
-            if (!visible)
+            if (!visible) {
                 root.closeRowMenus();
+                root.hoveredItem = null;
+            }
         }
 
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.radius.xl
+            radius: Math.max(10, Theme.radius.xl)
             color: Theme.surface
-            border.width: Theme.borderWidth
+            border.width: Math.max(1, Theme.borderWidth)
             border.color: Theme.borderSubtle
 
             ColumnLayout {
                 anchors {
                     fill: parent
-                    margins: Theme.spacing.md
+                    margins: root.cardPad
                 }
-                spacing: Theme.spacing.sm
+                spacing: 4
+
+                GridLayout {
+                    Layout.alignment: Qt.AlignHCenter
+                    columns: root.gridCols
+                    columnSpacing: root.tileGap
+                    rowSpacing: root.tileGap
+
+                    Repeater {
+                        model: root.items
+
+                        Rectangle {
+                            id: tile
+                            required property var modelData
+                            readonly property bool pinned: root.isPinned(modelData)
+
+                            Layout.preferredWidth: root.tileSize
+                            Layout.preferredHeight: root.tileSize
+                            radius: 10
+                            scale: tileMouse.pressed ? 0.90 : tileMouse.containsMouse ? 1.07 : 1.0
+                            color: tileMouse.pressed ? Theme.interactivePressed
+                                : tileMouse.containsMouse || tileMenu.visible ? Theme.interactiveHover
+                                : pinned ? Theme.surfaceVariant : "transparent"
+
+                            Behavior on scale {
+                                NumberAnimation {
+                                    duration: Theme.duration.fast
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.expressiveBezier
+                                }
+                            }
+                            Behavior on color {
+                                ColorAnimation { duration: Theme.duration.fast }
+                            }
+
+                            Image {
+                                anchors.centerIn: parent
+                                anchors.verticalCenterOffset: tile.pinned ? -2 : 0
+                                width: 20
+                                height: 20
+                                source: tile.modelData.icon
+                                sourceSize.width: 40
+                                sourceSize.height: 40
+                                fillMode: Image.PreserveAspectFit
+                            }
+
+                            Rectangle {
+                                visible: tile.pinned
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 3
+                                width: 4
+                                height: 4
+                                radius: 2
+                                color: Theme.primary
+                            }
+
+                            MouseArea {
+                                id: tileMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: root.hoveredItem = tile.modelData
+                                onExited: {
+                                    if (root.hoveredItem === tile.modelData)
+                                        root.hoveredItem = null;
+                                }
+                                onClicked: event => {
+                                    if (event.button === Qt.RightButton)
+                                        tileMenu.toggle();
+                                    else if (event.button === Qt.MiddleButton) {
+                                        tile.modelData.secondaryActivate();
+                                        popup.hidePopup();
+                                    } else if (tile.modelData.onlyMenu)
+                                        tileMenu.toggle();
+                                    else {
+                                        tile.modelData.activate();
+                                        popup.hidePopup();
+                                    }
+                                }
+                            }
+
+                            TrayMenu {
+                                id: tileMenu
+                                item: tile.modelData
+                                target: tile
+                                atBottom: root.atBottom
+                                sideways: true
+                                pinned: tile.pinned
+                                canPin: !!root.key(tile.modelData)
+                                onPinToggled: root.toggle(tile.modelData)
+                                onActionTaken: popup.hidePopup()
+                                onOpening: root.closeRowMenus()
+                                onVisibleChanged: root.setMenu(tileMenu, visible)
+                                Component.onDestruction: root.setMenu(tileMenu, false)
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Theme.borderSubtle
+                    opacity: 0.7
+                }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.leftMargin: Theme.spacing.xs
-                    spacing: Theme.spacing.sm
+                    implicitHeight: 18
+                    spacing: 4
 
-                    Text {
-                        text: Language.text("Фоновые приложения")
-                        color: Theme.textPrimary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSize.lg
-                        font.weight: Theme.fontWeight.bold
-                    }
                     Text {
                         Layout.fillWidth: true
-                        text: root.items.length
-                        color: Theme.textTertiary
-                        font.family: Theme.fontMono
-                        font.pixelSize: Theme.fontSize.sm
-                    }
-                    TonalButton {
-                        symbol: "close"
-                        quiet: true
-                        implicitWidth: 30
-                        implicitHeight: 30
-                        Accessible.name: Language.text("Закрыть")
-                        onClicked: popup.hidePopup()
-                    }
-                }
-
-                ScrollView {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    contentWidth: availableWidth
-                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-
-                    ColumnLayout {
-                        width: parent.width
-                        spacing: 2
-
-                        Repeater {
-                            model: root.items
-
-                            Rectangle {
-                                id: row
-                                required property var modelData
-                                readonly property bool pinned: root.isPinned(modelData)
-
-                                Layout.fillWidth: true
-                                implicitHeight: 40
-                                radius: Theme.radius.md
-                                color: rowMouse.pressed ? Theme.interactivePressed
-                                    : rowMouse.containsMouse || rowMenu.visible ? Theme.interactiveHover : "transparent"
-
-                                MouseArea {
-                                    id: rowMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: event => {
-                                        if (event.button === Qt.RightButton)
-                                            rowMenu.toggle();
-                                        else if (event.button === Qt.MiddleButton) {
-                                            row.modelData.secondaryActivate();
-                                            popup.hidePopup();
-                                        } else if (row.modelData.onlyMenu)
-                                            rowMenu.toggle();
-                                        else {
-                                            row.modelData.activate();
-                                            popup.hidePopup();
-                                        }
-                                    }
-                                }
-
-                                RowLayout {
-                                    anchors {
-                                        fill: parent
-                                        leftMargin: Theme.spacing.sm
-                                        rightMargin: Theme.spacing.xs
-                                    }
-                                    spacing: Theme.spacing.md
-
-                                    Image {
-                                        Layout.preferredWidth: 22
-                                        Layout.preferredHeight: 22
-                                        source: row.modelData.icon
-                                        sourceSize.width: 44
-                                        sourceSize.height: 44
-                                        fillMode: Image.PreserveAspectFit
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: root.label(row.modelData)
-                                        color: Theme.textPrimary
-                                        elide: Text.ElideRight
-                                        verticalAlignment: Text.AlignVCenter
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSize.md
-                                    }
-
-                                    Rectangle {
-                                        id: pinButton
-                                        Accessible.role: Accessible.Button
-                                        Accessible.name: Language.text(row.pinned ? "Открепить с панели" : "Закрепить на панели")
-                                        Accessible.onPressAction: root.toggle(row.modelData)
-                                        implicitWidth: 30
-                                        implicitHeight: 30
-                                        radius: Theme.radius.full
-                                        enabled: !!root.key(row.modelData)
-                                        opacity: enabled ? 1 : 0.4
-                                        color: row.pinned ? Theme.accentContainer
-                                            : pinMouse.containsMouse ? Theme.interactiveHover : "transparent"
-
-                                        ShellIcon {
-                                            anchors.centerIn: parent
-                                            name: "pin"
-                                            size: 16
-                                            color: row.pinned ? Theme.onAccentContainer
-                                                : pinMouse.containsMouse ? Theme.textPrimary : Theme.textTertiary
-                                        }
-
-                                        MouseArea {
-                                            id: pinMouse
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.toggle(row.modelData)
-                                        }
-                                    }
-                                }
-
-                                TrayMenu {
-                                    id: rowMenu
-                                    item: row.modelData
-                                    target: row
-                                    atBottom: root.atBottom
-                                    sideways: true
-                                    pinned: row.pinned
-                                    canPin: !!root.key(row.modelData)
-                                    onPinToggled: root.toggle(row.modelData)
-                                    onActionTaken: popup.hidePopup()
-                                    onOpening: root.closeRowMenus()
-                                    onVisibleChanged: root.setMenu(rowMenu, visible)
-                                    Component.onDestruction: root.setMenu(rowMenu, false)
-                                }
-                            }
-                        }
+                        text: root.hoveredItem ? root.label(root.hoveredItem) : Language.text("Трей") + " · " + root.items.length
+                        color: root.hoveredItem ? Theme.textPrimary : Theme.textTertiary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Math.max(10, Theme.fontSize.sm - 1)
+                        font.weight: root.hoveredItem ? Font.Medium : Font.Normal
+                        elide: Text.ElideRight
+                        horizontalAlignment: root.hoveredItem ? Text.AlignLeft : Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }

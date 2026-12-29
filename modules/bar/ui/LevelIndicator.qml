@@ -11,12 +11,17 @@ Rectangle {
     readonly property string levelText: percent < 0 ? "—" : percent + "%"
     property int percent: -1
     property string error: ""
+    property int itemHeight: 28
+    property int iconSize: 16
+    property int fontSize: Theme.fontSize.sm
+    property int horizontalPadding: 7
     signal adjust(int steps)
 
-    implicitWidth: contents.implicitWidth + 14
-    implicitHeight: 28
+    implicitWidth: contents.implicitWidth + horizontalPadding * 2
+    implicitHeight: itemHeight
     radius: Theme.radius.full
     color: hover.hovered && percent >= 0 ? Theme.accentContainer : Theme.surfaceVariant
+    Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
 
     Accessible.name: label + " " + levelText
     Accessible.description: error
@@ -30,11 +35,11 @@ Rectangle {
     RowLayout {
         id: contents
         anchors.centerIn: parent
-        spacing: 5
+        spacing: root.itemHeight <= 22 ? 3 : 5
 
         ShellIcon {
             name: root.symbol
-            size: 16
+            size: root.iconSize
             color: root.percent < 0 ? Theme.textDisabled : hover.hovered ? Theme.onAccentContainer : Theme.textSecondary
         }
 
@@ -42,7 +47,7 @@ Rectangle {
             text: root.levelText
             color: root.percent < 0 ? Theme.textDisabled : hover.hovered ? Theme.onAccentContainer : Theme.textPrimary
             font.family: Theme.fontMono
-            font.pixelSize: Theme.fontSize.sm
+            font.pixelSize: root.fontSize
             font.weight: Font.Medium
         }
     }

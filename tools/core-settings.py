@@ -16,7 +16,7 @@ CLIPBOARD = runpy.run_path(str(TOOLS / "clipboard-store.py"))
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "my-de/appearance.json"
 STORE = runpy.run_path(str(TOOLS / "config-store.py"))
 LOCK = threading.RLock()
-VERSION = "v1 Mars"
+VERSION = "v1.1 MARS"
 
 DESKTOP_METHODS = {
     "applications": "applications", "keyboard": "keyboard", "desktop": "desktop",
@@ -44,7 +44,7 @@ CHOICES = {
     "power.lidMode": {"system", "ignore", "suspend", "hibernate"},
     "bar.lyricsZone": {"left", "center", "right"},
     "bar.side": {"top", "bottom"},
-    "bar.shape": {"flat", "rounded", "inner", "flare", "islands"},
+    "bar.shape": {"flat", "rounded", "inner", "flare", "islands", "hug", "float"},
     "bar.dockSide": {"top", "bottom"},
     "bar.dockAlignment": {"left", "center", "right"},
     "notifications.position": {"left", "right"},
@@ -54,7 +54,7 @@ CHOICES = {
 }
 RANGES = {
     "display.temperature": (2000, 6500), "typography.scale": (0.75, 1.5),
-    "visual.radius": (0, 1.5), "visual.opacity": (0.75, 1), "visual.borderWidth": (0, 3), "motion.factor": (0, 2), "bar.height": (32, 72),
+    "visual.radius": (0, 1.5), "visual.opacity": (0.75, 1), "visual.borderWidth": (0, 3), "motion.factor": (0, 2), "bar.height": (24, 72),
     "bar.dockSize": (30, 80), "bar.margin": (0, 24), "bar.width": (55, 100), "bar.radius": (0, 36), "notifications.timeout": (1, 30),
     "clipboard.limit": (1, 100), "clipboard.days": (1, 90),
     "idle.lock": (0, 180), "idle.displayOff": (0, 180), "idle.suspend": (0, 180), "idle.screensaver": (0, 180),
@@ -64,7 +64,7 @@ IDLE_ART_LIMIT = 8192
 
 
 def validate_setting(key, value):
-    if key in {"bar.cpuCatEnabled", "bar.workspaceKanji", "wallpaper.winterMode", "wallpaper.winterDrift", "wallpaper.winterWindowSnow", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
+    if key in {"bar.cpuCatEnabled", "bar.separators", "bar.workspaceKanji", "wallpaper.winterMode", "wallpaper.winterDrift", "wallpaper.winterWindowSnow", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
         raise ValueError(f"Invalid toggle for {key}")
     if key == "audio.equalizerBands" and (not isinstance(value, list) or len(value) != 10 or any(
             type(gain) not in (int, float) or not -12 <= gain <= 12 for gain in value)):

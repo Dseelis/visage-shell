@@ -14,8 +14,9 @@ TonalButton {
     readonly property int gait: load >= 90 ? 3 : load >= 50 ? 2 : load >= 25 ? 1 : 0
     property int frame: 0
 
-    implicitWidth: 38
-    implicitHeight: 28
+    property int itemHeight: 28
+    implicitWidth: Math.max(26, Math.round(itemHeight * 1.35))
+    implicitHeight: itemHeight
     quiet: true
     selected: popupOpen
     Accessible.name: Language.text("Кот-индикатор ЦП")
@@ -47,6 +48,12 @@ TonalButton {
             width: 32
             height: 22
             antialiasing: false
+            transform: Scale {
+                origin.x: sprite.width / 2
+                origin.y: sprite.height / 2
+                xScale: Math.max(0.6, Math.min(1.15, (root.itemHeight - 4) / 22))
+                yScale: xScale
+            }
 
             onPaint: {
                 const ctx = getContext("2d");

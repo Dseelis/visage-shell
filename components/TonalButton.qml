@@ -9,6 +9,7 @@ Button {
     property bool selected: false
     property bool filled: false
     property bool quiet: false
+    property int iconSize: 18
     property int cornerRadius: Theme.radius.full
     property int textAlignment: Text.AlignHCenter
     readonly property color ink: !enabled ? Theme.textDisabled
@@ -28,7 +29,7 @@ Button {
         ShellIcon {
             visible: !!root.symbol
             name: root.symbol
-            size: 18
+            size: root.iconSize
             color: root.ink
         }
         Text {
@@ -45,14 +46,15 @@ Button {
     }
 
     background: Rectangle {
-        radius: root.cornerRadius
+        radius: Math.min(height / 2, root.cornerRadius)
         color: root.filled ? Theme.primary : root.selected ? Theme.accentContainer
             : root.quiet ? "transparent" : Theme.surfaceVariant
+        Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
             color: root.down ? Theme.interactivePressed : root.hovered ? Theme.interactiveHover : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.duration.decorative } }
+            Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
         }
         border.width: root.visualFocus ? 2 : 0
         border.color: Theme.focusRing

@@ -34,8 +34,12 @@ Rectangle {
         return result;
     }
 
-    implicitWidth: workspace.is_active ? Math.max(38, label.implicitWidth + Theme.spacing.lg) : Math.max(22, label.implicitWidth + Theme.spacing.md)
-    implicitHeight: 26
+    property int itemHeight: 26
+    property int fontSize: Theme.fontSize.sm
+    implicitWidth: workspace.is_active
+        ? Math.max(Math.round(itemHeight * 1.45), label.implicitWidth + Math.round(Theme.spacing.lg * Math.min(1, itemHeight / 26)))
+        : Math.max(Math.round(itemHeight * 0.85), label.implicitWidth + Math.round(Theme.spacing.md * Math.min(1, itemHeight / 26)))
+    implicitHeight: itemHeight
     Accessible.role: Accessible.Button
     Accessible.name: workspaceLabel
     Accessible.onPressAction: root.focusRequested()
@@ -47,8 +51,9 @@ Rectangle {
 
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: Theme.duration.fast
-            easing.type: Theme.easing
+            duration: Theme.duration.normal
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.expressiveBezier
         }
     }
     Behavior on color {
@@ -64,7 +69,7 @@ Rectangle {
         text: root.workspaceLabel
         color: root.workspace.is_active ? Theme.onPrimary : root.workspace.is_urgent ? Theme.error : Theme.textSecondary
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize.sm
+        font.pixelSize: root.fontSize
         font.weight: root.workspace.is_active ? Theme.fontWeight.bold : Theme.fontWeight.medium
     }
 

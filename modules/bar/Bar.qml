@@ -39,15 +39,32 @@ Variants {
         readonly property int configuredMargin: Config.appearance.get("bar.margin", 0)
         readonly property int widthPercent: Config.appearance.get("bar.width", 100)
         readonly property string shape: Config.appearance.get("bar.shape", "islands")
+        readonly property bool hug: !edgeFlow && shape === "hug"
+        readonly property bool floating: !edgeFlow && shape === "float"
+        readonly property bool iiStyle: hug || floating
+        readonly property int barHeight: Config.appearance.get("bar.height", 40)
+        readonly property int groupPaddingV: edgeFlow ? 0 : barHeight <= 28 ? 1 : barHeight <= 34 ? 2 : 3
+        readonly property int groupHeight: edgeFlow ? barHeight : Math.max(18, barHeight - 2 * groupPaddingV)
+        readonly property int itemHeight: Math.max(16, Math.min(44, edgeFlow ? barHeight - 10 : groupHeight - (barHeight <= 30 ? 4 : 6)))
+        readonly property real barScale: Math.max(0.7, Math.min(1.25, itemHeight / 28))
+        readonly property int iconSize: Math.max(12, Math.round(16 * barScale))
+        readonly property int fontSize: Math.max(10, Math.round(13 * barScale))
+        readonly property int smallFontSize: Math.max(9, Math.round(12 * barScale))
+        readonly property int itemPadding: Math.max(5, Math.round(9 * barScale))
+        readonly property bool showSeparators: Config.appearance.get("bar.separators", false)
         readonly property int cornerRadius: Config.appearance.get("bar.radius", Theme.radius.lg)
+        readonly property int hugCornerSize: hug && expanded ? Math.max(8, Math.min(cornerRadius, 28)) : 0
+        readonly property int floatGap: floating && !configuredMargin ? 8 : configuredMargin
+        readonly property int edgeMargin: automatic || edgeFlow || hug ? 0 : floatGap
         visible: !Config.appearance.get("bar.hiddenMonitors", []).includes(modelData.name)
 
         anchors { top: !bar.atBottom; bottom: bar.atBottom; left: true; right: true }
-        margins { top: bar.atBottom || bar.automatic || bar.edgeFlow ? 0 : bar.configuredMargin
-            bottom: !bar.atBottom || bar.automatic || bar.edgeFlow ? 0 : bar.configuredMargin
-            left: bar.configuredMargin; right: bar.configuredMargin }
-        exclusionMode: automatic ? ExclusionMode.Ignore : ExclusionMode.Auto
-        implicitHeight: expanded ? Config.appearance.get("bar.height", 40) : 3
+        margins { top: bar.atBottom ? 0 : bar.edgeMargin
+            bottom: !bar.atBottom ? 0 : bar.edgeMargin
+            left: bar.hug ? 0 : bar.floatGap; right: bar.hug ? 0 : bar.floatGap }
+        exclusionMode: ExclusionMode.Ignore
+        exclusiveZone: bar.automatic ? 0 : bar.barHeight + bar.edgeMargin
+        implicitHeight: expanded ? bar.barHeight + bar.hugCornerSize : 3
         mask: Region { item: barBody }
         color: "transparent"
 
@@ -79,9 +96,12 @@ Variants {
         Item {
             id: barBody
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.round(parent.width * bar.widthPercent / 100)
-            height: parent.height
-            readonly property int inset: bar.edgeFlow || bar.shape === "islands" ? 0
+            anchors.top: bar.atBottom ? undefined : parent.top
+            anchors.bottom: bar.atBottom ? parent.bottom : undefined
+            width: bar.hug ? parent.width : Math.round(parent.width * bar.widthPercent / 100)
+            height: bar.expanded ? bar.barHeight : parent.height
+            readonly property int inset: bar.iiStyle ? Theme.spacing.sm
+                : bar.edgeFlow || bar.shape === "islands" ? 0
                 : Theme.spacing.sm + (bar.shape === "flare" ? background.curve : 0)
             HoverHandler { id: panelHover }
 
@@ -116,7 +136,7 @@ Variants {
                 anchors.fill: parent
                 anchors.leftMargin: barBody.inset
                 anchors.rightMargin: barBody.inset
-                spacing: bar.edgeFlow ? 10 : Theme.spacing.xs
+                spacing: bar.edgeFlow ? 10 : bar.iiStyle ? 6 : Theme.spacing.xs
 
                 Repeater {
                     model: ["left", "center", "right"]
@@ -136,16 +156,25 @@ Variants {
                             id: group
                             implicitWidth: section.implicitWidth + 2 * section.padding
                             width: Math.min(zone.width, implicitWidth)
-                            height: bar.edgeFlow ? zone.height : Math.max(1, zone.height - 6)
+                            height: bar.groupHeight
                             anchors.verticalCenter: parent.verticalCenter
                             x: zone.modelData === "left" ? 0 : zone.width - width
-                            radius: Math.min(height / 2, bar.cornerRadius)
+                            radius: Math.min(height / 2, bar.iiStyle ? Math.max(8, bar.cornerRadius) : bar.cornerRadius)
                             color: bar.edgeFlow ? "transparent"
-                                : bar.shape === "islands" ? Theme.surface : zone.center ? Theme.surfaceVariant : "transparent"
+                                : bar.shape === "islands" ? Theme.surface
+                                : bar.iiStyle || zone.center ? Theme.surfaceVariant : "transparent"
                             border.width: bar.shape === "islands" && !bar.edgeFlow ? Theme.borderWidth : 0
                             border.color: Theme.border
                             visible: section.items.length > 0
                             clip: true
+                            Behavior on color { ColorAnimation { duration: Theme.duration.normal } }
+                            Behavior on radius {
+                                NumberAnimation {
+                                    duration: Theme.duration.normal
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.expressiveBezier
+                                }
+                            }
 
                             Loader {
                                 anchors.fill: parent
@@ -159,7 +188,7 @@ Variants {
 
                             PanelItems {
                                 id: section
-                                readonly property int padding: bar.edgeFlow ? 12 : bar.shape === "islands" || zone.center ? 5 : 0
+                                readonly property int padding: bar.edgeFlow ? 12 : bar.iiStyle ? (bar.barHeight <= 30 ? 5 : 8) : bar.shape === "islands" || zone.center ? (bar.barHeight <= 30 ? 3 : 5) : 0
                                 items: bar.expanded ? bar.itemsFor(zone.modelData) : []
                                 components: bar.entries
                                 anchors.verticalCenter: parent.verticalCenter
@@ -167,10 +196,40 @@ Variants {
                                 width: zone.modelData === "left" ? Math.min(implicitWidth, Math.max(0, parent.width - 2 * padding)) : implicitWidth
                                 height: parent.height
                                 stretchTitle: zone.modelData === "left"
-                                spacing: Theme.spacing.xs
+                                showSeparators: bar.showSeparators
+                                separatorHeight: Math.max(10, Math.round(bar.itemHeight * 0.56))
+                                spacing: bar.showSeparators ? (bar.barHeight <= 30 ? 4 : 6) : (bar.barHeight <= 30 ? 3 : Theme.spacing.xs)
                             }
                         }
                     }
+                }
+            }
+        }
+
+        Loader {
+            id: hugCorners
+            anchors.left: barBody.left
+            anchors.right: barBody.right
+            anchors.top: bar.atBottom ? undefined : barBody.bottom
+            anchors.bottom: bar.atBottom ? barBody.top : undefined
+            height: bar.hugCornerSize
+            active: bar.hug && bar.expanded && bar.hugCornerSize > 0
+            sourceComponent: Item {
+                RoundCorner {
+                    anchors.left: parent.left
+                    anchors.top: bar.atBottom ? undefined : parent.top
+                    anchors.bottom: bar.atBottom ? parent.bottom : undefined
+                    implicitSize: bar.hugCornerSize
+                    color: Theme.surface
+                    corner: bar.atBottom ? RoundCorner.Corner.BottomLeft : RoundCorner.Corner.TopLeft
+                }
+                RoundCorner {
+                    anchors.right: parent.right
+                    anchors.top: bar.atBottom ? undefined : parent.top
+                    anchors.bottom: bar.atBottom ? parent.bottom : undefined
+                    implicitSize: bar.hugCornerSize
+                    color: Theme.surface
+                    corner: bar.atBottom ? RoundCorner.Corner.BottomRight : RoundCorner.Corner.TopRight
                 }
             }
         }
@@ -192,6 +251,7 @@ Variants {
             CpuCat {
                 id: cat
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
                 onPopupOpenChanged: bar.setPopup(cat, popupOpen)
                 Component.onDestruction: bar.setPopup(cat, false)
             }
@@ -201,7 +261,10 @@ Variants {
             id: compLauncher
             TonalButton {
                 symbol: "applications"
-                implicitHeight: 28
+                iconSize: bar.iconSize
+                implicitHeight: bar.itemHeight
+                leftPadding: Math.max(5, Math.round(bar.itemPadding * 0.8))
+                rightPadding: leftPadding
                 Accessible.name: Language.text("Приложения")
                 onClicked: bars.overlayRequested("launcher", bar.modelData.name)
             }
@@ -212,9 +275,13 @@ Variants {
             TonalButton {
                 symbol: Theme.amaterasu ? "" : "settings"
                 text: Theme.amaterasu ? "天照" : ""
+                iconSize: bar.iconSize
                 font.family: Theme.amaterasu ? "Noto Sans CJK JP" : Theme.fontFamily
+                font.pixelSize: bar.fontSize
                 quiet: Theme.amaterasu
-                implicitHeight: 26
+                implicitHeight: bar.itemHeight
+                leftPadding: text ? bar.itemPadding : Math.max(5, Math.round(bar.itemPadding * 0.8))
+                rightPadding: leftPadding
                 Accessible.name: Language.text("Быстрые настройки")
                 onClicked: bars.overlayRequested("controls", bar.modelData.name)
             }
@@ -222,7 +289,11 @@ Variants {
 
         Component {
             id: compWorkspaces
-            WorkspaceStrip { workspaces: bar.screenWorkspaces }
+            WorkspaceStrip {
+                workspaces: bar.screenWorkspaces
+                itemHeight: Math.min(bar.groupHeight - 2, bar.itemHeight + (bar.barHeight <= 30 ? 0 : 2))
+                fontSize: bar.smallFontSize
+            }
         }
 
         Component {
@@ -230,6 +301,10 @@ Variants {
             LevelIndicator {
                 label: Language.text("Яркость встроенного экрана")
                 symbol: "sun"
+                itemHeight: bar.itemHeight
+                iconSize: bar.iconSize
+                fontSize: bar.smallFontSize
+                horizontalPadding: Math.max(5, Math.round(bar.itemPadding * 0.78))
                 percent: ScreenBrightness.percent
                 error: ScreenBrightness.error
                 onAdjust: steps => {
@@ -248,6 +323,10 @@ Variants {
 
                 label: Language.text("Громкость")
                 symbol: audio?.muted || percent === 0 ? "mute" : "audio"
+                itemHeight: bar.itemHeight
+                iconSize: bar.iconSize
+                fontSize: bar.smallFontSize
+                horizontalPadding: Math.max(5, Math.round(bar.itemPadding * 0.78))
                 percent: Pipewire.ready && audio ? audio.muted ? 0 : Math.round(audio.volume * 100) : -1
                 Accessible.role: Accessible.Button
                 Accessible.description: Language.text("Устройство вывода")
@@ -287,7 +366,7 @@ Variants {
                 text: Compositor.focusedWindow ? Compositor.focusedWindow.title : ""
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize.md
+                font.pixelSize: bar.fontSize
                 font.weight: Theme.fontWeight.medium
             }
         }
@@ -297,6 +376,9 @@ Variants {
             BatteryButton {
                 id: batteryButton
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                iconSize: Math.max(12, Math.round(18 * bar.barScale))
+                fontSize: bar.smallFontSize
                 onPopupOpenChanged: bar.setPopup(batteryButton, popupOpen)
                 Component.onDestruction: bar.setPopup(batteryButton, false)
             }
@@ -308,6 +390,8 @@ Variants {
                 id: codexButton
                 provider: "codex"
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                fontSize: bar.smallFontSize
                 onPopupOpenChanged: bar.setPopup(codexButton, popupOpen)
                 Component.onDestruction: bar.setPopup(codexButton, false)
             }
@@ -319,6 +403,8 @@ Variants {
                 id: claudeButton
                 provider: "claude"
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                fontSize: bar.smallFontSize
                 onPopupOpenChanged: bar.setPopup(claudeButton, popupOpen)
                 Component.onDestruction: bar.setPopup(claudeButton, false)
             }
@@ -328,8 +414,8 @@ Variants {
             id: compScreenshot
             Button {
                 id: screenshotButton
-                implicitWidth: 32
-                implicitHeight: 28
+                implicitWidth: Math.max(22, bar.itemHeight + 4)
+                implicitHeight: bar.itemHeight
                 padding: 0
                 hoverEnabled: true
                 Accessible.name: Language.text("Снимок области экрана")
@@ -341,7 +427,7 @@ Variants {
                     ShellIcon {
                         anchors.centerIn: parent
                         name: "screenshot"
-                        size: 18
+                        size: bar.iconSize
                         color: screenshotButton.hovered ? Theme.onAccentContainer : Theme.textPrimary
                     }
                 }
@@ -359,6 +445,8 @@ Variants {
                 symbol: "connectivity"
                 radioName: "Wi-Fi"
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                iconSize: Math.max(12, Math.round(17 * bar.barScale))
                 radioOn: Networking.wifiEnabled
                 canToggle: Networking.wifiHardwareEnabled
                 panel: SettingsPages.NetworkPage { compact: true }
@@ -377,6 +465,8 @@ Variants {
                 symbol: "bluetooth"
                 radioName: "Bluetooth"
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                iconSize: Math.max(12, Math.round(17 * bar.barScale))
                 radioOn: adapter?.enabled ?? false
                 canToggle: !!adapter
                 panel: SettingsPages.BluetoothPage { compact: true }
@@ -391,6 +481,8 @@ Variants {
             Tray {
                 id: trayItem
                 window: bar
+                itemHeight: Math.min(bar.groupHeight - 2, bar.itemHeight + (bar.barHeight <= 30 ? 0 : 2))
+                iconSize: Math.max(12, Math.round(18 * bar.barScale))
                 onPopupOpenChanged: bar.setPopup(trayItem, popupOpen)
                 Component.onDestruction: bar.setPopup(trayItem, false)
             }
@@ -413,6 +505,10 @@ Variants {
                 onSettingsRequested: bars.settingsRequested("")
                 now: clock.date
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                iconSize: Math.max(11, Math.round(15 * bar.barScale))
+                fontSize: bar.fontSize
+                dateFontSize: bar.smallFontSize
                 mode: Config.splitClock ? "time" : "combined"
                 onPopupOpenChanged: bar.setPopup(calendarButton, popupOpen)
                 Component.onDestruction: bar.setPopup(calendarButton, false)
@@ -425,6 +521,10 @@ Variants {
                 id: dateButton
                 now: clock.date
                 atBottom: bar.atBottom
+                itemHeight: bar.itemHeight
+                iconSize: Math.max(11, Math.round(15 * bar.barScale))
+                fontSize: bar.fontSize
+                dateFontSize: bar.smallFontSize
                 mode: "date"
                 onSettingsRequested: bars.settingsRequested("")
                 onPopupOpenChanged: bar.setPopup(dateButton, popupOpen)

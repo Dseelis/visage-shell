@@ -1,6 +1,6 @@
 import QtQuick
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import qs.components
 import qs.core.config
 import qs.core.theme
 RowLayout {
@@ -15,14 +15,13 @@ RowLayout {
         maximumLineCount: root.showPercent ? 2 : 2147483647
         elide: root.showPercent ? Text.ElideRight : Text.ElideNone
     }
-    Slider {
-        Layout.preferredWidth: root.showPercent ? 110 : 136
+    M3Slider {
+        Layout.preferredWidth: root.showPercent ? 124 : 156
         from: 0
         to: 1
         value: root.node?.audio?.volume ?? 0
         onMoved: if (root.node?.audio) root.node.audio.volume = value
         Accessible.name: root.label
-        palette.highlight: Theme.accent
     }
     Text {
         visible: root.showPercent

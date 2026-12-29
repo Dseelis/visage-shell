@@ -13,11 +13,13 @@ Item {
         anchors.fill: parent
         visible: root.style !== "flare"
         color: Theme.surface
-        radius: root.style === "flat" ? 0 : root.curve
+        radius: root.style === "flat" || root.style === "hug" ? 0 : root.curve
         topLeftRadius: root.style === "inner" && !root.atBottom ? 0 : radius
         topRightRadius: topLeftRadius
         bottomLeftRadius: root.style === "inner" && root.atBottom ? 0 : radius
         bottomRightRadius: bottomLeftRadius
+        border.width: root.style === "float" ? Math.max(1, Theme.borderWidth) : 0
+        border.color: Theme.border
     }
 
     Shape {

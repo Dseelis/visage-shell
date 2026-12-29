@@ -50,8 +50,11 @@ Button {
     }
 
     visible: battery?.ready === true && (battery.isLaptopBattery || charge > 0)
-    implicitHeight: 28
-    horizontalPadding: 10
+    property int itemHeight: 28
+    property int iconSize: 18
+    property int fontSize: Theme.fontSize.sm
+    implicitHeight: itemHeight
+    horizontalPadding: Math.max(6, Math.round(itemHeight * 0.34))
     verticalPadding: 0
     hoverEnabled: true
     Accessible.name: Language.text("Батарея") + ", " + pct + "%"
@@ -61,20 +64,21 @@ Button {
     background: Rectangle {
         radius: Theme.radius.full
         color: popup.visible || root.hovered ? Theme.accentContainer : Theme.surfaceVariant
+        Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
     }
 
     contentItem: RowLayout {
-        spacing: 6
+        spacing: root.itemHeight <= 22 ? 4 : 6
         ShellIcon {
             name: "battery"
-            size: 18
+            size: root.iconSize
             color: root.low ? Theme.error : Theme.primary
         }
         Text {
             text: (root.charging ? "+" : "") + root.pct + "%"
             color: popup.visible || root.hovered ? Theme.onAccentContainer : Theme.textPrimary
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize.sm
+            font.pixelSize: root.fontSize
             font.weight: Font.Medium
         }
     }

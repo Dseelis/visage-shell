@@ -15,12 +15,14 @@ Button {
     required property Component panel
     property bool atBottom: false
     property bool canToggle: true
+    property int itemHeight: 28
+    property int iconSize: 17
     readonly property bool popupOpen: popup.visible
     signal toggleRequested()
     signal passwordRequested(var accessPoint)
 
-    implicitWidth: 32
-    implicitHeight: 28
+    implicitWidth: Math.max(22, itemHeight + 4)
+    implicitHeight: itemHeight
     padding: 0
     hoverEnabled: true
     Accessible.name: radioName
@@ -45,19 +47,20 @@ Button {
     background: Rectangle {
         radius: Theme.radius.full
         color: root.hovered || root.popupOpen ? Theme.accentContainer : Theme.surfaceVariant
+        Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
     }
 
     contentItem: Item {
         ShellIcon {
             anchors.centerIn: parent
             name: root.symbol
-            size: 17
+            size: root.iconSize
             color: root.radioOn ? Theme.primary : Theme.textTertiary
         }
         ShellIcon {
             anchors.centerIn: parent
             name: "slash"
-            size: 17
+            size: root.iconSize
             visible: !root.radioOn
             color: Theme.textSecondary
         }

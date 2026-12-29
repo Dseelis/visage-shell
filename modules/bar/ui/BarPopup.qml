@@ -14,7 +14,7 @@ PanelWindow {
     required property int popupHeight
     property bool alignLeft: false
     property bool sideways: false
-    property int gap: 8
+    property int gap: 3
     property bool exclusive: true
     property Item animatedContent
     default property alias popupContent: card.data
@@ -27,7 +27,7 @@ PanelWindow {
     readonly property bool isBarPopup: true
     readonly property var barWindow: parentMenu?.barWindow ?? triggerWindow
     readonly property int barInset: atBottom ? (barWindow?.margins.bottom ?? 0) : (barWindow?.margins.top ?? 0)
-    readonly property int barHeight: barWindow?.height ?? 0
+    readonly property int barHeight: barWindow?.barHeight ?? barWindow?.height ?? 0
     readonly property int barY: atBottom ? height - barHeight - barInset : barInset
     readonly property rect popupRect: Qt.rect(card.x, card.y, card.width, card.height)
     readonly property point targetOrigin: {
@@ -114,7 +114,7 @@ PanelWindow {
         onClicked: root.hidePopup()
     }
 
-    RevealMotion { id: entry; active: root.visible; duration: Theme.duration.fast }
+    RevealMotion { id: entry; active: root.visible; duration: Theme.duration.normal }
 
     Binding {
         target: root.animatedContent
@@ -137,6 +137,19 @@ PanelWindow {
         y: root.sideways
             ? Math.max(4, Math.min(root.height - height - 4, root.targetOrigin.y - (height - (root.target?.height ?? 0)) / 2))
             : root.atBottom ? root.barY - root.gap - height : root.barY + root.barHeight + root.gap
+
+        transform: [
+            Scale {
+                origin.x: card.width / 2
+                origin.y: root.sideways ? card.height / 2 : root.atBottom ? card.height : 0
+                xScale: 0.94 + 0.06 * entry.progress
+                yScale: 0.94 + 0.06 * entry.progress
+            },
+            Translate {
+                x: root.sideways ? (1 - entry.progress) * (card.leftOfTarget >= 4 ? 8 : -8) : 0
+                y: root.sideways ? 0 : (1 - entry.progress) * (root.atBottom ? 10 : -10)
+            }
+        ]
 
         Keys.onEscapePressed: root.hidePopup()
         MouseArea {

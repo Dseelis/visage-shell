@@ -12,7 +12,7 @@ ColumnLayout {
     signal setupRequested()
     spacing: Theme.spacing.md
 
-    readonly property string version: "v1 Mars"
+    readonly property string version: "v1.1 MARS"
     property var capabilities: null
     property var info: null
     property string error: ""

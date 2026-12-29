@@ -45,8 +45,9 @@ SpinBox {
         y: 3
         height: control.height - 6
         implicitWidth: 29
-        radius: Theme.radius.sm
+        radius: height / 2
         color: pressed ? Theme.interactivePressed : hovered ? Theme.interactiveHover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
 
         Text {
             anchors.centerIn: parent

@@ -6,10 +6,12 @@ import qs.core.theme
 Rectangle {
     id: root
     required property var workspaces
+    property int itemHeight: 30
+    property int fontSize: Theme.fontSize.sm
     property var pendingId: null
 
-    implicitWidth: wsRow.implicitWidth + 6
-    implicitHeight: 30
+    implicitWidth: wsRow.implicitWidth + (itemHeight <= 22 ? 4 : 6)
+    implicitHeight: itemHeight
     radius: Theme.radius.full
     color: Theme.surfaceVariant
 
@@ -59,6 +61,8 @@ Rectangle {
             WorkspaceButton {
                 required property var modelData
                 workspace: modelData
+                itemHeight: Math.max(14, root.itemHeight - (root.itemHeight <= 24 ? 2 : 4))
+                fontSize: root.fontSize
                 onFocusRequested: root.focusWorkspace(modelData)
             }
         }

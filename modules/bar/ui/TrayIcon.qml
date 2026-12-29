@@ -17,18 +17,20 @@ Rectangle {
     Accessible.name: item.tooltipTitle || item.title || item.id || ""
     Accessible.onPressAction: root.activate()
 
-    implicitWidth: 28
-    implicitHeight: 28
-    radius: Theme.radius.full
+    property int buttonSize: 28
+    property int iconSize: 18
+    implicitWidth: buttonSize
+    implicitHeight: buttonSize
+    radius: height / 2
     color: menu.visible ? Theme.accentContainer
         : hit.containsMouse ? Theme.interactiveHover : "transparent"
 
     Image {
         anchors.centerIn: parent
-        width: 18
-        height: 18
-        sourceSize.width: 36
-        sourceSize.height: 36
+        width: root.iconSize
+        height: root.iconSize
+        sourceSize.width: Math.max(32, root.iconSize * 2)
+        sourceSize.height: Math.max(32, root.iconSize * 2)
         source: root.item.icon
         fillMode: Image.PreserveAspectFit
     }

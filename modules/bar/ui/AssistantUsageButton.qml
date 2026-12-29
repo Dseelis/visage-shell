@@ -12,6 +12,8 @@ Button {
 
     required property string provider
     property bool atBottom: false
+    property int itemHeight: 28
+    property int fontSize: Theme.fontSize.sm
     readonly property bool popupOpen: popup.visible
     property var usage: null
     property bool readError: false
@@ -20,8 +22,8 @@ Button {
 
     text: providerName + " · " + (shortLimit ? number(Math.round(shortLimit.remaining)) + "%" : "—")
     Accessible.description: Language.text("Расход токенов")
-    implicitHeight: 28
-    horizontalPadding: 10
+    implicitHeight: itemHeight
+    horizontalPadding: Math.max(6, Math.round(itemHeight * 0.34))
     verticalPadding: 0
     hoverEnabled: true
     onClicked: popup.toggle()
@@ -47,7 +49,7 @@ Button {
         text: root.text
         color: root.hovered || root.popupOpen ? Theme.onAccentContainer : Theme.textPrimary
         font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize.sm
+        font.pixelSize: root.fontSize
         font.weight: Font.Medium
         verticalAlignment: Text.AlignVCenter
     }

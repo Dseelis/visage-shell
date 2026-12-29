@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Material
 import QtQuick.Layouts
+import qs.components
 import qs.core.config
 import qs.core.services
 import qs.core.theme
@@ -32,7 +33,7 @@ ColumnLayout {
                 font.pixelSize: 15
             }
 
-            Slider {
+            M3Slider {
                 id: brightnessSlider
                 Layout.fillWidth: true
                 from: 1
@@ -40,7 +41,6 @@ ColumnLayout {
                 stepSize: 1
                 enabled: ScreenBrightness.percent >= 0
                 Accessible.name: Language.text("Яркость встроенного экрана")
-                palette.highlight: Theme.accent
                 value: Math.max(1, ScreenBrightness.percent)
                 onMoved: ScreenBrightness.setPercent(value)
             }
@@ -164,14 +164,13 @@ ColumnLayout {
                 font.family: Theme.fontFamily
             }
 
-            Slider {
+            M3Slider {
                 id: temperature
                 Layout.fillWidth: true
                 from: 2000
                 to: 5500
                 stepSize: 100
                 value: DeviceSettings.temperature
-                palette.highlight: Theme.accent
                 Accessible.name: Language.text("Цветовая температура")
                 onMoved: temperatureDebounce.restart()
             }
