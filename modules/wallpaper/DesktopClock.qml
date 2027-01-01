@@ -17,11 +17,11 @@ Item {
     Loader {
         id: design
         anchors.fill: parent
-        sourceComponent: Theme.amaterasu ? amaterasuClock : visageClock
+        sourceComponent: Theme.visageStyle ? visageClock : dialClockDesign
     }
 
     Component {
-        id: visageClock
+        id: dialClockDesign
         Item {
             readonly property real naturalWidth: implicitHeight
             implicitHeight: Math.round(root.digitSize * 1.85)
@@ -57,7 +57,7 @@ Item {
     }
 
     Component {
-        id: amaterasuClock
+        id: visageClock
         Text {
             id: display
             readonly property real naturalWidth: Math.ceil(measure.advanceWidth)

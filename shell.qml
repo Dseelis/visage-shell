@@ -28,9 +28,7 @@ ShellRoot {
     property string overlayOutput: ""
     property string pendingSettingsPage: ""
     property var wifiAccessPoint: null
-    property bool setupFirstRun: false
     property bool setupOffered: false
-    property bool setupInstalling: false
     readonly property bool shouldOfferSetup: Config.appearance.useCore && Config.appearance.readSnapshot
         && Quickshell.screens.length > 0 && !setupOffered && !activeOverlay
         && !Config.appearance.get("interface.setupCompleted", false)
@@ -39,17 +37,16 @@ ShellRoot {
         if (shouldOfferSetup)
             Qt.callLater(() => {
                 if (root.shouldOfferSetup)
-                    root.openSetup(true);
+                    root.openSetup();
             });
     }
 
-    function openSetup(firstRun) {
-        if (activeOverlay === "setup")
+    function openSetup() {
+        if (!Quickshell.env("NIRI_SOCKET") || !Quickshell.env("WAYLAND_DISPLAY"))
             return;
         setupOffered = true;
-        if (!setupInstalling)
-            setupFirstRun = firstRun;
-        activeOverlay = "setup";
+        activeOverlay = "";
+        Quickshell.execDetached(["bash", Quickshell.shellPath("tools/start-visage-setup.sh")]);
     }
 
     onActiveOverlayChanged: {
@@ -131,7 +128,7 @@ ShellRoot {
         target: "shell"
 
         function openSetup() {
-            root.openSetup(false);
+            root.openSetup();
         }
 
         function toggleSettings() {
@@ -178,6 +175,13 @@ ShellRoot {
             root.toggleOverlay("launcher");
         }
 
+        function toggleControls() {
+            if (root.activeOverlay !== "controls" && Config.appearance.get("controls.blockInGames", true)
+                    && Compositor.status === "connected" && (Compositor.wallpaperPlayback.focusedGame ?? false))
+                return;
+            root.toggleOverlay("controls");
+        }
+
         function openFileManager() {
             Quickshell.execDetached(["xdg-open", Quickshell.env("HOME")]);
         }
@@ -214,6 +218,7 @@ ShellRoot {
         widgetEditorOutput: root.activeOverlay === "widgetEditor" ? root.overlayOutput : ""
         suppressEditorFocus: polkit.active
         onEditorClosed: root.activeOverlay = ""
+        onEditorSettingsRequested: page => root.openSettings(page)
         onMenuRequested: (action, output) => {
             switch (action) {
             case "settings": root.openSettings(""); break;
@@ -241,9 +246,9 @@ ShellRoot {
 
     Loader {
         active: Config.appearance.get("bar.dockEnabled", false)
-        sourceComponent: AmaterasuDock {
+        sourceComponent: VisageDock {
             onLauncherRequested: output => root.toggleOverlay("launcher", output)
-            onSettingsRequested: root.openSettings("panel")
+            onSettingsRequested: root.openSettings("dock")
         }
     }
 
@@ -255,6 +260,10 @@ ShellRoot {
             suppressFocus: polkit.active
             onCloseRequested: root.activeOverlay = ""
             onSettingsRequested: page => root.openSettings(page)
+            onScreenshotRequested: {
+                root.activeOverlay = "";
+                Qt.callLater(Compositor.screenshotRegion);
+            }
             onPowerRequested: root.activeOverlay = "power"
         }
     }
@@ -281,29 +290,13 @@ ShellRoot {
             open: true
             suppressFocus: polkit.active
             onWidgetEditorRequested: root.toggleWidgetEditor("")
-            onSetupRequested: root.openSetup(false)
+            onSetupRequested: root.openSetup()
             onCloseRequested: root.activeOverlay = ""
             Component.onCompleted: {
                 if (root.pendingSettingsPage) {
                     navigate(root.pendingSettingsPage);
                     root.pendingSettingsPage = "";
                 }
-            }
-        }
-    }
-
-    Loader {
-        active: root.activeOverlay === "setup" || root.setupInstalling
-        sourceComponent: SetupWizard {
-            firstRun: root.setupFirstRun
-            open: root.activeOverlay === "setup"
-            onInstallingChanged: root.setupInstalling = installing
-            suppressFocus: polkit.active
-            onCloseRequested: {
-                if (firstRun)
-                    root.activeOverlay = "";
-                else
-                    root.openSettings("about");
             }
         }
     }

@@ -3,9 +3,18 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.core.utils
+import "BarAppearance.js" as BarAppearance
 
 Singleton {
     id: root
+
+    readonly property string version: releaseVersion.text().trim()
+
+    FileView {
+        id: releaseVersion
+        path: Quickshell.shellPath("VERSION")
+        blockLoading: true
+    }
 
     readonly property string dir: {
         const xdg = Quickshell.env("XDG_CONFIG_HOME");
@@ -16,15 +25,19 @@ Singleton {
     readonly property string defaultLanguage: {
         const locale = Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES")
             || Quickshell.env("LANGUAGE") || Quickshell.env("LANG") || Qt.locale().name;
-        return /^uk(?:$|[-_.@:])/.test(locale) ? "uk" : "ru";
+        const code = locale.toLowerCase().split(/[-_.@:]/)[0];
+        return ["ru", "uk"].includes(code) ? code : "en";
     }
 
     property bool dirReady: false
 
     property alias appearance: appearanceStore
 
-    readonly property var defaultBarItems: ["controls", "launcher", "workspaces", "codex", "clock",
-        "tray", "wifi", "battery", "bluetooth", "brightness", "volume"]
+    readonly property var defaultBarItems: ["launcher", "workspaces", "codex", "clock",
+        "tray", "wifi", "battery", "bluetooth", "brightness", "volume", "controls"]
+
+    readonly property var defaultControlSections: ["header", "sliders", "toggles", "media", "calendar", "notifications"]
+    readonly property var defaultControlToggles: ["wifi", "bluetooth", "dnd", "theme", "microphone", "screen"]
 
     readonly property bool splitClock: appearance.get("bar.splitClock", false)
     readonly property var barItems: {
@@ -47,7 +60,7 @@ Singleton {
 
     readonly property var barZones: appearance.get("bar.zones", {})
     function barZone(item) {
-        if (["windowTitle", "controls", "launcher", "workspaces", "codex"].includes(item))
+        if (["windowTitle", "launcher", "workspaces", "codex"].includes(item))
             return barZones[item] ?? "left";
         if (["systemMonitor", "media", "clock"].includes(item))
             return barZones[item] ?? "center";
@@ -67,17 +80,17 @@ Singleton {
         appearance.set("bar", Object.assign({}, bar, {items: items, zones: zones, customLayout: true, layoutIncludesShell: true}));
     }
 
-    readonly property string desktopStyle: "amaterasu"
+    readonly property string desktopStyle: "visage"
 
     function desktopWidget(id) {
         const data = Object.assign({}, appearance.get("widgets.desktop." + desktopStyle + "." + id, {}));
-        data.enabled = appearance.get("theme.amaterasu." + (id === "clock" ? "desktopClock" : "desktopVitals"), true);
+        data.enabled = appearance.get("theme.visage." + (id === "clock" ? "desktopClock" : "desktopVitals"), true);
         return data;
     }
 
     function writeDesktopWidget(id, values) {
         const data = Object.assign({}, values);
-        appearance.set("theme.amaterasu." + (id === "clock" ? "desktopClock" : "desktopVitals"), data.enabled);
+        appearance.set("theme.visage." + (id === "clock" ? "desktopClock" : "desktopVitals"), data.enabled);
         delete data.enabled;
         appearance.set("widgets.desktop." + desktopStyle + "." + id, data);
     }
@@ -124,9 +137,25 @@ Singleton {
         onExited: root.dirReady = true
     }
 
+    function normalizeAppearance(value) {
+        const theme = value?.theme;
+        if (!theme || (!theme.amaterasu && theme.style !== "amaterasu"))
+            return value;
+
+        const nextTheme = Object.assign({}, theme);
+        if (theme.amaterasu) {
+            nextTheme.visage = Object.assign({}, theme.amaterasu, theme.visage);
+            delete nextTheme.amaterasu;
+        }
+        if (nextTheme.style === "amaterasu")
+            nextTheme.style = "visage";
+        return Object.assign({}, value, {theme: nextTheme});
+    }
+
     ConfigStore {
         id: appearanceStore
         name: "appearance"
+        normalize: root.normalizeAppearance
         dir: root.dirReady ? root.dir : ""
         defaults: ({
             theme: {
@@ -134,7 +163,7 @@ Singleton {
                 accentMode: "wallpaper",
                 accent: "#B6534E",
                 applications: { kitty: true, prism: false, gtk: false, qt: true },
-                amaterasu: {
+                visage: {
                     name: "", hero: "", overviewVitals: true,
                     desktopClock: true, desktopVitals: true, wallpaperPreview: false
                 }
@@ -149,7 +178,7 @@ Singleton {
                 reduced: false,
                 factor: 1
             },
-            visual: { radius: 1, opacity: 1, borderWidth: 1 },
+            visual: { radius: 1, opacity: 1, borderWidth: 1, blur: true },
             idle: { lock: 0, displayOff: 0, suspend: 0, screensaver: 0, effect: "random", palette: "accent", art: "" },
             launcher: { pinned: [] },
             notifications: { dnd: false, dndInGames: true, timeout: 5, sound: false, soundName: "message" },
@@ -168,22 +197,28 @@ Singleton {
                 winterIntensity: 45,
                 winterWindowSnow: false
             },
-            bar: {
+            bar: Object.assign({}, BarAppearance.defaultSettings, {
                 items: root.defaultBarItems,
                 lyricsEnabled: false,
                 cpuCatEnabled: false,
                 workspaceKanji: false,
                 lyricsZone: "left",
-                edgeFlow: false,
                 dockEnabled: false,
                 dockSize: 42,
                 dockSide: "bottom",
                 dockAlignment: "center"
-            },
+            }),
             defaults: {
                 fileManager: "io.github.lgse.Strata.desktop",
                 browser: "zen.desktop",
                 terminal: "Alacritty.desktop"
+            },
+            controls: {
+                sections: defaultControlSections.slice(),
+                hidden: [],
+                toggles: defaultControlToggles.slice(),
+                blockInGames: true,
+                notificationLimit: 15
             },
             windows: {
                 rules: []

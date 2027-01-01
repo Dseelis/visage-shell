@@ -55,7 +55,8 @@ Singleton {
     }
 
     function sync() {
-        if (!Config.appearance.loaded || !Quickshell.env("NIRI_SOCKET") || job.running || desired === applied)
+        if (!Config.appearance.loaded || !Quickshell.env("NIRI_SOCKET") || Theme.mode === "system"
+                || job.running || desired === applied)
             return;
         applying = desired;
         error = "";
@@ -63,6 +64,13 @@ Singleton {
     }
 
     onDesiredChanged: Qt.callLater(sync)
+    Connections {
+        target: Theme
+        function onModeChanged() {
+            root.applied = "";
+            Qt.callLater(root.sync);
+        }
+    }
     onAccentKeyChanged: accentTimer.restart()
     onApplicationThemeChanged: applicationsTimer.restart()
     Component.onCompleted: {
@@ -92,10 +100,18 @@ Singleton {
         }
     }
 
+    Timer {
+        id: frameCallbackTimer
+        interval: 180
+        onTriggered: Quickshell.execDetached(["niri", "msg", "action", "force-send-frame-callbacks"])
+    }
+
     DesktopSettingsJob {
         id: job
         onSucceeded: {
             root.applied = root.applying;
+            Quickshell.execDetached(["niri", "msg", "action", "force-send-frame-callbacks"]);
+            frameCallbackTimer.restart();
             Qt.callLater(root.sync);
         }
         onFailed: message => {

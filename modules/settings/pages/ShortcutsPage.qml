@@ -24,13 +24,9 @@ ColumnLayout {
     }
 
     // Card: Add / edit shortcut
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: addCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: addCol
@@ -82,13 +78,9 @@ ColumnLayout {
     }
 
     // Card: Shortcut list with keycap badges
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: listCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: listCol

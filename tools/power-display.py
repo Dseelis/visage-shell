@@ -114,6 +114,9 @@ def lid(action):
 
 
 def night_light(kelvin):
+    installed = Path(__file__).resolve().parent.parent / "bin/night-light"
+    if installed.is_file() and os.access(installed, os.X_OK):
+        os.execl(installed, str(installed), kelvin)
     source = Path(__file__).with_name("night-light.c")
     digest = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
     cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "visage-shell"

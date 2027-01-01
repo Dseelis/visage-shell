@@ -2,7 +2,7 @@
 
 const zones = ["left", "center", "right", "hidden"];
 const widgets = [
-    { id: "controls", title: "Быстрые настройки", icon: "settings" },
+    { id: "controls", title: "Центр управления", icon: "controls" },
     { id: "launcher", title: "Приложения", icon: "applications" },
     { id: "workspaces", title: "Рабочие столы", icon: "overview" },
     { id: "windowTitle", title: "Заголовок окна", icon: "windows" },

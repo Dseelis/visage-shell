@@ -59,6 +59,23 @@ PanelWindow {
                 maximumLineCount: 3
                 elide: Text.ElideRight
             }
+            Rectangle {
+                Layout.fillWidth: true
+                readonly property string imgSrc: NotificationCenter.toast?.image || ""
+                visible: imgSrc.length > 0 && toastImg.status === Image.Ready
+                implicitHeight: 150
+                radius: Theme.radius.md
+                color: Theme.surfaceVariant
+                clip: true
+
+                Image {
+                    id: toastImg
+                    anchors.fill: parent
+                    source: parent.imgSrc
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+            }
         }
         MouseArea { anchors.fill: parent; onClicked: NotificationCenter.closeToast() }
     }

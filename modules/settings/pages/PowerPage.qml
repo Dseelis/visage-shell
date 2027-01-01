@@ -58,13 +58,9 @@ ColumnLayout {
     }
 
     // Профиль питания
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: profCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: profCol
@@ -129,13 +125,9 @@ ColumnLayout {
     }
 
     // Максимальный заряд аккумулятора
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: batCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: batCol
@@ -223,11 +215,9 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: lidControls.implicitHeight + 32
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
 
         ColumnLayout {
             id: lidControls

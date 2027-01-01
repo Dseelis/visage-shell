@@ -46,7 +46,7 @@ Button {
 
     background: Rectangle {
         radius: Theme.radius.full
-        color: root.hovered || root.popupOpen ? Theme.accentContainer : Theme.surfaceVariant
+        color: root.hovered || root.popupOpen ? Theme.accentContainer : (Theme.barItemPills ? Theme.surfaceVariant : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
     }
 
@@ -75,14 +75,11 @@ Button {
         popupHeight: heading.implicitHeight + scroll.Layout.preferredHeight + 3 * Theme.spacing.md
         onVisibleChanged: if (visible) card.forceActiveFocus()
 
-        Rectangle {
+        ShellSurface {
             id: card
             anchors.fill: parent
             MaterialStyle.Material.theme: Theme.isDark ? MaterialStyle.Material.Dark : MaterialStyle.Material.Light
             MaterialStyle.Material.accent: Theme.primary
-            color: Theme.surface
-            radius: Theme.radius.xl
-            border.color: Theme.borderSubtle
             Keys.onEscapePressed: popup.visible = false
 
             ColumnLayout {

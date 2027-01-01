@@ -9,6 +9,7 @@ Scope {
     required property string name   // имя файла без .json
     required property string dir    // пустая строка = ещё не готово
     property var defaults: ({})
+    property var normalize: value => value
 
     property var data: ({})
     property bool loaded: false
@@ -128,7 +129,7 @@ Scope {
     }
 
     function _receive(value) {
-        const next = _merge(defaults, value);
+        const next = _merge(defaults, normalize(value));
         for (const patches of [inFlight, pending]) {
             for (const key of Object.keys(patches))
                 _setValue(next, key, patches[key]);

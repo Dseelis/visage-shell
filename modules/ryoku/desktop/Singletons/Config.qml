@@ -51,6 +51,17 @@ QtObject {
         return values[monitor]?.[kind] ?? null;
     }
 
+    function replaceMonitorPlacements(monitor, placements) {
+        if (!monitor)
+            return;
+        const next = Object.assign({}, values);
+        if (placements)
+            next[monitor] = placements;
+        else
+            delete next[monitor];
+        Visage.Config.appearance.set("widgets.ryoku", next);
+    }
+
     function replacePlacement(monitor, kind, value) {
         const next = Object.assign({}, values);
         const scope = Object.assign({}, next[monitor] || {});
@@ -67,7 +78,7 @@ QtObject {
 
     function setFor(monitor, key, value) {
         if (!monitor && ["clockEnabled", "statsEnabled"].includes(key)) {
-            Visage.Config.appearance.set("theme.amaterasu." + (key === "clockEnabled" ? "desktopClock" : "desktopVitals"), value);
+            Visage.Config.appearance.set("theme.visage." + (key === "clockEnabled" ? "desktopClock" : "desktopVitals"), value);
             return;
         }
         setManyFor(monitor, {[key]: value});

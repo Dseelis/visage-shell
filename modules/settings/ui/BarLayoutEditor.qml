@@ -79,7 +79,7 @@ Item {
                 Layout.fillWidth: true
                 implicitHeight: laneContents.implicitHeight + 18
                 color: targeted ? Theme.accentContainer : Theme.surfaceVariant
-                radius: Theme.radius.md
+                radius: Theme.radius.lg
                 border.width: targeted ? 2 : Theme.borderWidth
                 border.color: targeted ? Theme.primary : Theme.borderSubtle
 
@@ -119,23 +119,35 @@ Item {
                                 id: chip
                                 required property string modelData
                                 readonly property var entry: LayoutModel.describe(modelData)
-                                width: chipText.implicitWidth + 20
+                                width: chipContent.implicitWidth + 20
                                 height: 31
-                                radius: Theme.radius.sm
+                                radius: height / 2
                                 opacity: root.dragged === modelData ? 0.35 : 1
                                 color: root.selected === modelData ? Theme.accentContainer : Theme.surface
                                 border.width: Theme.borderWidth
                                 border.color: root.destination?.before === modelData ? Theme.primary : Theme.border
                                 Accessible.name: chipText.text
 
-                                Text {
-                                    id: chipText
+                                Row {
+                                    id: chipContent
                                     anchors.centerIn: parent
-                                    textFormat: Text.PlainText
-                                    text: Language.text(chip.entry.title)
-                                    color: root.selected === chip.modelData ? Theme.onAccentContainer : Theme.textPrimary
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fontSize.sm
+                                    spacing: 6
+
+                                    ShellIcon {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        name: chip.entry.icon
+                                        size: 14
+                                        color: chipText.color
+                                    }
+                                    Text {
+                                        id: chipText
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        textFormat: Text.PlainText
+                                        text: Language.text(chip.entry.title)
+                                        color: root.selected === chip.modelData ? Theme.onAccentContainer : Theme.textPrimary
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fontSize.sm
+                                    }
                                 }
 
                                 MouseArea {

@@ -53,6 +53,8 @@ ColumnLayout {
         id: filePicker
         title: Language.text("Выбрать картинку Fastfetch")
         options: FileDialog.DontUseNativeDialog
+        acceptLabel: Language.text("Открыть")
+        rejectLabel: Language.text("Отмена")
         nameFilters: [Language.text("Изображения") + " (*.png *.jpg *.jpeg *.webp *.gif *.bmp)"]
         onAccepted: {
             const path = String(selectedFile);

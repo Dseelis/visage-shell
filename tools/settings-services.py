@@ -49,7 +49,10 @@ def network(action="status", identifier="", secret=""):
         if not re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", identifier) or "\n" in secret or "\r" in secret:
             raise ValueError("Invalid Wi-Fi access point or password")
         if secret:
-            nm("--ask", "--wait", "20", "device", "wifi", "connect", identifier, secret=secret + "\n")
+            try:
+                nm("--ask", "--wait", "20", "device", "wifi", "connect", identifier, secret=secret + "\n")
+            except RuntimeError as error:
+                raise RuntimeError(str(error).replace(secret, "[redacted]")) from None
         else:
             nm("--wait", "20", "device", "wifi", "connect", identifier)
     elif action in ("activate", "remove"):

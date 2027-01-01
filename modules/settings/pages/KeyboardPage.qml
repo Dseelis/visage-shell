@@ -69,13 +69,9 @@ ColumnLayout {
     }
 
     // Card: Keyboard backlight
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: lightCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: lightCol
@@ -117,13 +113,9 @@ ColumnLayout {
     }
 
     // Card: Keyboard layouts
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: layoutsCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: layoutsCol

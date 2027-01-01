@@ -1,3 +1,4 @@
+import qs.core.theme as Visage
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
@@ -55,7 +56,7 @@ ClippingRectangle {
         height: backdropCrop.height
         source: backdropCrop
         autoPaddingEnabled: false
-        blurEnabled: !Performance.blurDisabled
+        blurEnabled: Visage.Theme.backdropBlur && !Performance.blurDisabled
         blur: 1
         blurMax: 64
         blurMultiplier: 0.8

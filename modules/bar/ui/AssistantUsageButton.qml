@@ -56,7 +56,7 @@ Button {
 
     background: Rectangle {
         radius: Theme.radius.full
-        color: root.hovered || root.popupOpen ? Theme.accentContainer : Theme.surfaceVariant
+        color: root.hovered || root.popupOpen ? Theme.accentContainer : (Theme.barItemPills ? Theme.surfaceVariant : "transparent")
     }
 
     Process {
@@ -98,14 +98,10 @@ Button {
             }
         }
 
-        Rectangle {
+        ShellSurface {
             id: card
             anchors.fill: parent
             implicitHeight: details.implicitHeight + 2 * Theme.spacing.lg
-            radius: Theme.radius.xl
-            color: Theme.surface
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
             Keys.onEscapePressed: popup.visible = false
 
             ColumnLayout {

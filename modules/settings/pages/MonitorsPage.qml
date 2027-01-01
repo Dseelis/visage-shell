@@ -10,6 +10,7 @@ ColumnLayout {
     id: root
     spacing: Theme.spacing.md
 
+    readonly property bool setupBusy: job.running || deadline > 0
     property var outputs: []
     property double deadline: 0
     property int remaining: Math.max(0, Math.ceil((deadline - now) / 1000))
@@ -104,7 +105,7 @@ ColumnLayout {
     Repeater {
         model: root.outputs
 
-        Rectangle {
+        SettingsCard {
             id: entry
             required property var modelData
             readonly property bool editable: !job.running && !root.deadline && !layoutMap.dirty
@@ -113,9 +114,6 @@ ColumnLayout {
 
             Layout.fillWidth: true
             implicitHeight: entryCol.implicitHeight + Theme.spacing.lg * 2
-            radius: Theme.radius.lg
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
             border.color: entry.isPrimary ? Theme.accent : Theme.borderSubtle
 
             ColumnLayout {

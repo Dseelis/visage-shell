@@ -22,6 +22,8 @@ OverlayWindow {
     property string query: ""
     readonly property var current: Registry.pages.find(page => page.id === activePage)
     readonly property string currentGroup: Registry.categories.find(group => group[0] === current?.group)?.[1] ?? ""
+    readonly property bool searching: !!query.trim()
+    readonly property var sectionPages: Registry.pages.filter(page => page.group === current?.group)
     readonly property bool storing: Object.keys(Config.appearance.pending).length > 0
         || Object.keys(Config.appearance.inFlight).length > 0
     readonly property var matches: {
@@ -69,135 +71,70 @@ OverlayWindow {
         onActivated: { search.forceActiveFocus(); search.selectAll(); }
     }
 
-    Rectangle {
+    ShellSurface {
         width: Math.min(1120, root.width > 32 ? root.width - 32 : 1120)
         height: Math.min(760, root.height > 32 ? root.height - 32 : 760)
-        radius: Theme.amaterasu ? 8 : Theme.radius.lg
-        color: Theme.background
-        border.width: Theme.borderWidth
-        border.color: Theme.borderStrong
         clip: true
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Theme.amaterasu ? 1 : 12
-            spacing: Theme.amaterasu ? 0 : 12
+            anchors.margins: 10
+            spacing: 8
 
             Rectangle {
                 Layout.fillHeight: true
-                implicitWidth: Math.min(228, parent.width * 0.31)
-                radius: Theme.radius.md
-                color: Theme.amaterasu ? Theme.background : Theme.surface
+                Layout.preferredWidth: 52
+                radius: Theme.radius.lg
+                color: Theme.surfaceVariant
 
-                Rectangle {
-                    anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-                    width: Theme.borderWidth
-                    color: Theme.borderSubtle
-                }
-
-                ColumnLayout {
+                ScrollView {
                     anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: Theme.spacing.sm
-                    Text {
-                        Layout.leftMargin: 4
-                        text: Theme.amaterasu ? "Amaterasu" : Language.text("Настройки")
-                        font.family: Theme.headingFamily
-                        font.pixelSize: Theme.fontSize.xxl
-                        font.weight: Font.DemiBold
-                        color: Theme.textPrimary
-                    }
-                    VisageTextField {
-                        id: search
-                        Layout.fillWidth: true
-                        implicitHeight: Math.max(37, contentHeight + 14)
-                        leftPadding: 36
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSize.md
-                        ShellIcon {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "search"
-                            size: 18
-                            color: Theme.textSecondary
-                        }
-                        text: root.query
-                        placeholderText: Language.text("Поиск настроек")
-                        color: Theme.textPrimary
-                        palette.placeholderText: Theme.textSecondary
-                        background: Rectangle {
-                            radius: Theme.radius.sm
-                            color: Theme.background
-                            border.width: search.activeFocus ? 2 : Theme.borderWidth
-                            border.color: search.activeFocus ? Theme.focusRing : Theme.border
-                        }
-                        onTextEdited: root.query = text
-                        onAccepted: {
-                            if (root.matches.length)
-                                root.navigate(root.matches[0].id);
-                        }
-                    }
-                    ScrollView {
-                        clip: true
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        contentWidth: availableWidth
-                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    anchors.margins: 5
+                    clip: true
+                    contentWidth: availableWidth
+                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    ScrollBar.vertical.policy: ScrollBar.AlwaysOff
 
-                        ColumnLayout {
-                            width: parent.width
-                            spacing: 2
-                            Repeater {
-                                model: root.query.trim() ? [] : Registry.categories
-                                ColumnLayout {
-                                    id: category
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    spacing: 2
+                    ColumnLayout {
+                        width: parent.width
+                        spacing: 3
 
-                                    Text {
-                                        Layout.fillWidth: true
-                                        Layout.topMargin: 8
-                                        Layout.leftMargin: 6
-                                        text: Language.text(category.modelData[1])
-                                        color: Theme.textSecondary
-                                        font.family: Theme.fontMono
-                                        font.pixelSize: Theme.fontSize.xs
-                                        font.capitalization: Font.AllUppercase
-                                        elide: Text.ElideRight
-                                    }
-                                    Repeater {
-                                        model: Registry.pages.filter(page => page.group === category.modelData[0])
-                                        SettingButton {
-                                            required property var modelData
-                                            Layout.fillWidth: true
-                                            quiet: true
-                                            cornerRadius: Theme.radius.sm
-                                            implicitHeight: 31
-                                            textAlignment: Text.AlignLeft
-                                            text: Language.text(modelData.title)
-                                            selected: root.activePage === modelData.id
-                                            onClicked: root.navigate(modelData.id)
-                                        }
+                        Repeater {
+                            model: Registry.categories
+
+                            SettingButton {
+                                id: sectionButton
+                                required property var modelData
+                                Layout.alignment: Qt.AlignHCenter
+                                implicitWidth: 40
+                                implicitHeight: 40
+                                padding: 0
+                                symbol: Registry.categoryIcons[modelData[0]]
+                                iconSize: 19
+                                selected: root.current?.group === modelData[0]
+                                quiet: true
+                                Accessible.name: Language.text(modelData[1])
+
+                                contentItem: Item {
+                                    ShellIcon {
+                                        anchors.centerIn: parent
+                                        name: sectionButton.symbol
+                                        size: sectionButton.iconSize
+                                        color: sectionButton.ink
                                     }
                                 }
-                            }
-                            Repeater {
-                                model: root.query.trim() ? root.matches : []
-                                SettingButton {
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    textAlignment: Text.AlignLeft
-                                    text: Language.text(modelData.title)
-                                    onClicked: root.navigate(modelData.id)
+
+                                onClicked: {
+                                    const section = modelData[0];
+                                    if (root.current?.group === section) {
+                                        root.query = "";
+                                        return;
+                                    }
+                                    const recent = root.history.slice(0, root.historyIndex + 1).reverse()
+                                        .map(id => Registry.pages.find(page => page.id === id))
+                                        .find(page => page?.group === section);
+                                    root.navigate((recent ?? Registry.pages.find(page => page.group === section)).id);
                                 }
-                            }
-                            Text {
-                                Layout.margins: 8
-                                visible: !!root.query.trim() && !root.matches.length
-                                text: Language.text("Ничего не найдено")
-                                color: Theme.textSecondary
                             }
                         }
                     }
@@ -207,9 +144,9 @@ OverlayWindow {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: Theme.amaterasu ? 0 : Theme.radius.lg
-                color: Theme.surface
-                border.width: Theme.amaterasu ? 0 : Theme.borderWidth
+                radius: Theme.radius.lg
+                color: "transparent"
+                border.width: Theme.visageStyle ? 0 : Theme.borderWidth
                 border.color: Theme.borderSubtle
                 clip: true
 
@@ -232,17 +169,47 @@ OverlayWindow {
                             enabled: root.historyIndex < root.history.length - 1
                             onClicked: root.historyStep(1)
                         }
-                        Text {
+                        VisageTextField {
+                            id: search
                             Layout.fillWidth: true
-                            text: root.currentGroup === root.current.title ? "" : Language.text(root.currentGroup)
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSize.sm
-                            color: Theme.textSecondary
-                            elide: Text.ElideRight
+                            implicitHeight: Math.max(36, contentHeight + 12)
+                            leftPadding: 34
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize.md
+                            placeholderText: Language.text("Поиск настроек")
+                            text: root.query
+                            color: Theme.textPrimary
+                            palette.placeholderText: Theme.textSecondary
+
+                            ShellIcon {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "search"
+                                size: 16
+                                color: Theme.textSecondary
+                            }
+                            background: Rectangle {
+                                radius: height / 2
+                                color: Theme.background
+                                border.width: search.activeFocus ? 2 : Theme.borderWidth
+                                border.color: search.activeFocus ? Theme.focusRing : Theme.borderSubtle
+                            }
+                            onTextEdited: root.query = text
+                            onAccepted: {
+                                if (root.searching && root.matches.length)
+                                    root.navigate(root.matches[0].id);
+                            }
+                            Keys.onEscapePressed: event => {
+                                if (root.searching) {
+                                    root.query = "";
+                                    event.accepted = true;
+                                }
+                            }
                         }
                         SettingButton {
                             text: Language.text("Сброс")
-                            visible: !!root.current.reset
+                            visible: !root.searching && !!root.current.reset
                             Accessible.name: Language.text("Сбросить раздел")
                             onClicked: resetMenu.open()
                             Menu {
@@ -264,13 +231,34 @@ OverlayWindow {
                         Layout.leftMargin: 20
                         Layout.rightMargin: 20
                         Layout.bottomMargin: 4
-                        text: Language.text(root.current.title)
+                        text: Language.text(root.searching ? "Поиск настроек" : root.currentGroup)
                         font.family: Theme.headingFamily
-                        font.pixelSize: Theme.fontSize.xxl * (Theme.amaterasu ? 1.65 : 1.3)
+                        font.pixelSize: Theme.fontSize.xxl * (Theme.visageStyle ? 1.65 : 1.3)
                         font.weight: Font.DemiBold
                         color: Theme.textPrimary
                         elide: Text.ElideRight
                     }
+                    Flow {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 20
+                        Layout.rightMargin: 20
+                        Layout.bottomMargin: 8
+                        visible: !root.searching && root.sectionPages.length > 1
+                        spacing: 5
+
+                        Repeater {
+                            model: root.sectionPages
+                            SettingButton {
+                                required property var modelData
+                                symbol: Registry.pageIcons[modelData.id] ?? "settings"
+                                iconSize: 14
+                                text: Language.text(modelData.title)
+                                selected: root.activePage === modelData.id
+                                onClicked: root.navigate(modelData.id)
+                            }
+                        }
+                    }
+
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.leftMargin: 20
@@ -285,7 +273,35 @@ OverlayWindow {
                         SettingButton { text: Language.text("Повторить"); onClicked: Config.appearance.save() }
                     }
 
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.leftMargin: 20
+                        Layout.rightMargin: 20
+                        visible: root.searching
+                        clip: true
+                        spacing: 4
+                        model: root.searching ? root.matches : []
+                        ScrollBar.vertical: ScrollBar {}
+
+                        header: SettingText {
+                            visible: root.searching && !root.matches.length
+                            height: visible ? implicitHeight : 0
+                            text: Language.text("Ничего не найдено")
+                        }
+
+                        delegate: SettingButton {
+                            required property var modelData
+                            width: ListView.view.width
+                            text: Language.text(modelData.title)
+                            textAlignment: Text.AlignLeft
+                            symbol: Registry.pageIcons[modelData.id] ?? "settings"
+                            onClicked: root.navigate(modelData.id)
+                        }
+                    }
+
                     StackLayout {
+                        visible: !root.searching
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         currentIndex: Registry.pages.findIndex(page => page.id === root.activePage)

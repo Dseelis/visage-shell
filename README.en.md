@@ -2,11 +2,11 @@
 
 [Русский](README.md) | **English**
 
-![Amaterasu theme illustration — red sun over mountains and torii gates](assets/amaterasu.webp)
+![Visage theme illustration — red sun over mountains and torii gates](assets/visage.webp)
 
-**Amaterasu 天照** · A desktop shell for Niri built with Quickshell and Qt Quick.
+**v1.2 Uriel** · A desktop shell for Niri built with Quickshell and Qt Quick.
 
-Pick wallpapers per monitor, match the accent color to their palette, and arrange widgets directly on the desktop. The **天照** button on the bar opens the control center.
+Pick wallpapers per monitor, match the accent color to their palette, and arrange widgets directly on the desktop. The sliders button on the bar opens the control center.
 
 ## Desktop
 
@@ -30,29 +30,29 @@ The store includes extensions, sound packs, and Fastfetch presets. Here you can 
 </p>
 <p align="center"><em>Three images from the built-in Fastfetch collection</em></p>
 
-## Installing dotfiles
+## Installing on CachyOS
 
-From the project directory, run:
+From the checkout, run the installer as your desktop user:
 
 ```sh
 ./install.sh
 ```
 
-Requires Niri, Quickshell, and Python 3. When the system locale is Ukrainian, the installer and first-run Visage interface default to Ukrainian. The script connects Visage Shell and Visage Core, validates the Niri configuration, and backs up replaced files to `~/.local/state/visage-shell/backups/` or `$XDG_STATE_HOME/visage-shell/backups/`. If SDDM is installed, the script applies **Pixel Sakura** and prompts for administrator privileges. That theme requires SDDM with Qt 6 and Qt Multimedia with FFmpeg.
+The Go installer offers **Recommended**, **Full**, and **Custom** profiles. It
+checks packages, builds Visage from source, validates the Niri configuration,
+and backs up files before replacing them. **Full** includes the Pixel Sakura
+SDDM theme and a source build of the optional native wallpaper picker. Preview
+the plan with `./install.sh --profile recommended --dry-run`.
+See the [installation guide](docs/INSTALL.md).
 
-Use `--skip-sddm` to skip login screen configuration. Use `--keep-niri` to keep your current `config.kdl`. You can copy includes and keybindings from the [setup guide](docs/SETUP.md).
+## Running and First Setup
 
-## Running
+Log into Niri. Visage starts from the compositor configuration, then opens a
+separate fullscreen wizard on the first run. To revisit it, choose
+**About → Run setup again** or run `~/.local/bin/visage-setup` in Niri.
 
-If the repository is located at `~/Projects/visage-shell`, launch the shell from a Niri session with:
-
-```sh
-qs -p "$HOME/Projects/visage-shell"
-```
-
-Keybindings are defined in your Niri config. See the [setup guide](docs/SETUP.md) for wiring them up, running the Visage Core service, and configuring system integration.
-
-On the first run inside Niri, the setup wizard opens automatically. During the app installation step, you can pick the AngelOS profile, customize the list, and install available packages via pacman or Flatpak. To run it again, open **About → Run setup again** in settings.
+For development from a checkout use `qs -p "$PWD"`. See the
+[setup guide](docs/SETUP.md) for key bindings and system integration.
 
 User settings are stored in `~/.config/my-de/settings.d/`. In **Updates**, you can check releases for the private `Dseelis/visage-shell` repository.
 

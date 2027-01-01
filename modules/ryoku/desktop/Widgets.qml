@@ -57,6 +57,11 @@ Item {
         }
     }
 
+    function slotFor(widget) {
+        const index = Config.types.indexOf(widget);
+        return index >= 0 ? slots.itemAt(index)?.widgetSlot : null;
+    }
+
     Repeater {
         id: slots
         model: Config.types

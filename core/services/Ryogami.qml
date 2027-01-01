@@ -9,7 +9,14 @@ import qs.core.theme
 Singleton {
     id: root
 
-    readonly property string bundle: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/my-de/ryogami-local"
+    readonly property string installedBundle: Quickshell.shellPath("ryogami")
+    readonly property string bundle: installedSchema.loaded ? installedBundle : (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/my-de/ryogami-local"
+    FileView {
+        id: installedSchema
+        path: root.installedBundle + "/schema.json"
+        printErrors: false
+        blockLoading: true
+    }
     readonly property string localState: Config.dir + "/ryogami"
     property string executable: ""
     property bool localAvailable: false

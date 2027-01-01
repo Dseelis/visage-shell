@@ -6,7 +6,7 @@ import qs.core.utils
 
 ColumnLayout {
     id: root
-    readonly property string version: "v1.1 MARS"
+    readonly property string version: Config.version
     property var release: null
     property string updateError: ""
 
@@ -30,7 +30,7 @@ ColumnLayout {
         onClicked: {
             root.release = null;
             root.updateError = "";
-            updates.start(["check-updates", root.version]);
+            updates.start(["check-updates", root.version.split(/\s+/)[0]]);
         }
     }
 

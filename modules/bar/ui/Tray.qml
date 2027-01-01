@@ -73,7 +73,7 @@ Item {
         implicitWidth: pillRow.implicitWidth + (root.itemHeight <= 22 ? 4 : 6)
         implicitHeight: root.itemHeight
         radius: height / 2
-        color: Theme.surfaceVariant
+        color: Theme.barItemPills ? Theme.surfaceVariant : "transparent"
 
         RowLayout {
             id: pillRow
@@ -153,13 +153,10 @@ Item {
             }
         }
 
-        Rectangle {
+        ShellSurface {
             id: card
             anchors.fill: parent
             radius: Math.max(10, Theme.radius.xl)
-            color: Theme.surface
-            border.width: Math.max(1, Theme.borderWidth)
-            border.color: Theme.borderSubtle
 
             ColumnLayout {
                 anchors {

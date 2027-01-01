@@ -5,6 +5,7 @@ import qs.core.theme
 Shape {
     id: root
 
+    property color fillColor: Theme.surface
     required property bool atBottom
     required property bool flushLeft
     required property bool flushRight
@@ -20,7 +21,7 @@ Shape {
     }
 
     ShapePath {
-        fillColor: Theme.surface
+        fillColor: root.fillColor
         strokeColor: Theme.border
         strokeWidth: Theme.borderWidth ? Theme.borderWidth : -1
         startX: 0

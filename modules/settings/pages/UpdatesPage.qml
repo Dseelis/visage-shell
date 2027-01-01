@@ -22,13 +22,9 @@ ColumnLayout {
     }
 
     // Card: Backup & restore
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: backupCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: backupCol

@@ -12,7 +12,7 @@ ColumnLayout {
     signal setupRequested()
     spacing: Theme.spacing.md
 
-    readonly property string version: "v1.1 MARS"
+    readonly property string version: Config.version
     property var capabilities: null
     property var info: null
     property string error: ""
@@ -57,7 +57,7 @@ ColumnLayout {
             }
 
             Text {
-                text: root.version + " · Amaterasu 天照"
+                text: root.version
                 color: Theme.onAccentContainer
                 opacity: 0.85
                 font.family: Theme.fontMono
@@ -114,16 +114,12 @@ ColumnLayout {
                     .map(tool => tool + " " + (root.capabilities.tools[tool] ? "✓" : "—")).join(" · ") : "" }
             ] : []
 
-            Rectangle {
+            SettingsCard {
                 required property var modelData
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.fillHeight: true
                 implicitHeight: details.implicitHeight + 20
-                radius: Theme.radius.md
-                color: Theme.surfaceVariant
-                border.width: Theme.borderWidth
-                border.color: Theme.borderSubtle
 
                 ColumnLayout {
                     id: details

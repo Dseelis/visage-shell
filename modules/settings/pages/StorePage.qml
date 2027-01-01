@@ -245,7 +245,7 @@ ColumnLayout {
         Repeater {
             model: root.filtered.slice(0, root.shown)
 
-            Rectangle {
+            SettingsCard {
                 id: card
                 required property var modelData
                 readonly property bool activeSddm: modelData.category === "sddm" && root.activeSddm === modelData.id
@@ -254,10 +254,6 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 implicitHeight: details.implicitHeight + 20
-                radius: Theme.radius.lg
-                color: Theme.surfaceVariant
-                border.color: Theme.borderSubtle
-                border.width: Theme.borderWidth
 
                 ColumnLayout {
                     id: details
@@ -295,8 +291,8 @@ ColumnLayout {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: card.modelData.id === "amaterasu" ? "天照" : card.modelData.category === "sddm" ? "◉" : ">_"
-                                font.family: card.modelData.id === "amaterasu" ? "Noto Sans CJK JP" : Theme.fontMono
+                                text: card.modelData.id === "visage" ? "V" : card.modelData.category === "sddm" ? "◉" : ">_"
+                                font.family: Theme.fontMono
                                 font.pixelSize: 32
                                 color: card.modelData.accent
                             }

@@ -8,42 +8,39 @@ ColumnLayout {
     id: root
     signal openPage(string page)
     signal widgetEditorRequested()
-    property bool panel: false
     spacing: Theme.spacing.md
 
-    RowLayout {
+    SettingsCard {
         Layout.fillWidth: true
-        spacing: Theme.spacing.sm
+        implicitHeight: actions.implicitHeight + 28
 
-        SettingButton {
-            Layout.fillWidth: true
-            text: Language.text("Рабочий стол")
-            selected: !root.panel
-            onClicked: root.panel = false
+        Flow {
+            id: actions
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 14
+            spacing: 6
+
+            SettingButton {
+                symbol: "desktop"
+                filled: true
+                text: Language.text("Открыть редактор рабочего стола")
+                onClicked: root.widgetEditorRequested()
+            }
+            SettingButton {
+                symbol: "applications"
+                text: Language.text("Панель и трей")
+                onClicked: root.openPage("panel")
+            }
         }
-
-        SettingButton {
-            Layout.fillWidth: true
-            text: Language.text("Панель и трей")
-            selected: root.panel
-            onClicked: root.panel = true
-        }
-    }
-
-    SettingButton {
-        Layout.fillWidth: true
-        visible: !root.panel
-        filled: true
-        text: Language.text("Открыть редактор рабочего стола")
-        onClicked: root.widgetEditorRequested()
     }
 
     Loader {
         Layout.fillWidth: true
-        sourceComponent: root.panel ? barEditor : Theme.amaterasu ? ryokuEditor : desktopEditor
+        sourceComponent: Theme.visageStyle ? ryokuEditor : desktopEditor
     }
 
-    Component { id: barEditor; BarLayoutEditor {} }
     Component { id: desktopEditor; DesktopWidgetEditor {} }
     Component { id: ryokuEditor; RyokuWidgetSettings {} }
 }

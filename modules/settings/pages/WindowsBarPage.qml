@@ -42,14 +42,10 @@ ColumnLayout {
     PanelOptions { Layout.fillWidth: true; visible: root.section !== "windows" }
 
     // 2. Ширина окна для каждого приложения
-    Rectangle {
+    SettingsCard {
         visible: root.section !== "panel"
         Layout.fillWidth: true
         implicitHeight: winCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: winCol

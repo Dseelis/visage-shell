@@ -9,6 +9,7 @@ import qs.modules.ryoku.wallpaper as Ryoku
 import qs.modules.ryoku.desktop as RyokuDesktop
 import "../ryoku/wallpaper/Transitions.js" as RyokuTransitions
 import "../ryoku/stage" as Stage
+import "../settings/ui" as SettingsUi
 import qs.core.utils
 
 Variants {
@@ -18,6 +19,7 @@ Variants {
     property string widgetEditorOutput: ""
     property bool suppressEditorFocus: false
     signal editorClosed()
+    signal editorSettingsRequested(string page)
     signal menuRequested(string action, string output)
     model: Quickshell.screens
 
@@ -192,17 +194,28 @@ Variants {
             }
         }
 
-        function openMenu(x, y) {
-            menuPoint.x = Math.max(0, Math.min(x, width - desktopMenu.implicitWidth - 6));
-            menuPoint.y = Math.max(0, Math.min(y, height - desktopMenu.implicitHeight - 6));
-            desktopMenu.show();
+        SettingsUi.BarPreview {
+            x: widgetStage.card.x
+            y: Config.appearance.get("bar.side", "top") === "bottom"
+                ? widgetStage.card.y + widgetStage.card.height - height : widgetStage.card.y
+            width: widgetStage.card.width
+            height: Math.round((Config.appearance.get("bar.height", 42)
+                + Config.appearance.get("bar.margin", 6)) * zoom)
+            zoom: widgetStage.transformValues.scale
+            settings: Config.appearance.get("bar", {})
+            showBackdrop: false
+            enabled: false
+            visible: widgetStage.showing && !Config.appearance.get("bar.hiddenMonitors", []).includes(win.modelData.name)
+            opacity: widgetStage.progress
         }
 
-        Item { id: menuPoint; width: 1; height: 1 }
+        function openMenu(x, y) {
+            desktopMenu.showAt(x, y);
+        }
 
         DesktopMenu {
             id: desktopMenu
-            target: menuPoint
+            screen: win.modelData
             onRequested: action => desktop.menuRequested(action, win.modelData.name)
         }
 
@@ -211,9 +224,11 @@ Variants {
             anchors.fill: parent
             monitor: win.modelData.name
             canvas: scene
+            widgetLayer: ryokuWidgets
             open: !!desktop.widgetEditorOutput && desktop.widgetEditorOutput === monitor
             suppressFocus: desktop.suppressEditorFocus
             onCloseRequested: desktop.editorClosed()
+            onSettingsRequested: page => desktop.editorSettingsRequested(page)
         }
     }
 }

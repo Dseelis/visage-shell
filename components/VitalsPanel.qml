@@ -8,14 +8,14 @@ import qs.core.theme
 Rectangle {
     id: root
     property bool compact: false
-    readonly property bool amaterasuCard: compact && Theme.amaterasu
+    readonly property bool visageCard: compact && Theme.visageStyle
     readonly property var sample: SystemVitals.latest
     readonly property color headingColor: compact ? "#F2E1CD" : Theme.textPrimary
     readonly property color detailColor: compact ? "#D0B7A9" : Theme.textSecondary
     readonly property color traceColor: compact ? "#E1AAA2" : Theme.primary
 
     implicitHeight: panel.implicitHeight + 24
-    radius: amaterasuCard ? Theme.radius.sm : Theme.radius.md
+    radius: visageCard ? Theme.radius.sm : Theme.radius.md
     color: compact ? "#E621191A" : Theme.surfaceVariant
     border.color: compact ? "#8A6353" : Theme.border
     border.width: Theme.borderWidth
@@ -51,7 +51,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 3
             implicitHeight: 4
-            visible: root.amaterasuCard && reading.level >= 0
+            visible: root.visageCard && reading.level >= 0
             radius: 1
             color: "#664F45"
 
@@ -65,7 +65,7 @@ Rectangle {
 
         VitalsTrace {
             Layout.fillWidth: true
-            visible: !root.amaterasuCard && reading.history.length > 1
+            visible: !root.visageCard && reading.history.length > 1
             samples: reading.history
             ink: root.traceColor
             implicitHeight: root.compact ? 18 : 25
@@ -78,10 +78,10 @@ Rectangle {
         spacing: Theme.spacing.sm
 
         Text {
-            text: root.amaterasuCard ? "稼働状況" : Language.text("Состояние системы")
+            text: Language.text("Состояние системы")
             Accessible.name: Language.text("Состояние системы")
             color: root.headingColor
-            font.family: root.amaterasuCard ? "Noto Sans CJK JP" : Theme.headingFamily
+            font.family: Theme.headingFamily
             font.pixelSize: root.compact ? Theme.fontSize.lg : Theme.fontSize.xxl
         }
 

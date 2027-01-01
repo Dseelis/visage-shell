@@ -7,7 +7,7 @@ import qs.core.config
 import qs.core.services
 import qs.core.theme
 
-Rectangle {
+ShellSurface {
     id: root
     property bool controlsActive: true
     property bool showHeader: true
@@ -18,8 +18,6 @@ Rectangle {
     signal settingsRequested()
     implicitWidth: 352
     implicitHeight: panel.implicitHeight + 24
-    color: Theme.surface
-    radius: Theme.radius.xl
 
     ColumnLayout {
         id: panel

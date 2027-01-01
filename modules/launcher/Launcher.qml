@@ -4,19 +4,21 @@ import qs.core.compositor
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.components
 import qs.core.theme
 
 OverlayWindow {
     id: root
+    WlrLayershell.namespace: "visage-launcher"
 
     property string query: ""
     property int selectedIndex: 0
     readonly property var locale: Qt.locale(Language.code)
-    readonly property var workspaces: Theme.amaterasu ? [] : Compositor.workspacesForOutput(
+    readonly property var workspaces: Theme.visageStyle ? [] : Compositor.workspacesForOutput(
         screen?.name ?? Compositor.workspaces.find(workspace => workspace.is_focused)?.output ?? "")
-    readonly property string heroPath: Config.appearance.get("theme.amaterasu.hero", "")
+    readonly property string heroPath: Config.appearance.get("theme.visage.hero", "")
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -118,81 +120,23 @@ OverlayWindow {
             selectedIndex = Math.max(0, filteredApps.length - 1);
     }
 
-    Rectangle {
-        readonly property int preferredWidth: Theme.amaterasu ? 790 : 620
-        readonly property int preferredHeight: Theme.amaterasu ? 520 : 480
+    ShellSurface {
+        readonly property int preferredWidth: Theme.visageStyle ? 790 : 620
+        readonly property int preferredHeight: Theme.visageStyle ? 520 : 480
         width: Math.max(1, Math.min(preferredWidth, root.width - 32))
         height: Math.max(1, Math.min(preferredHeight, root.height - 32))
-        radius: Theme.amaterasu ? 10 : Theme.radius.xl
         clip: true
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: Theme.spacing.lg
             spacing: Theme.spacing.md
 
-            Loader {
-                Layout.fillWidth: true
-                Layout.preferredHeight: active ? Math.min(168, parent.height * 0.32) : 0
-                active: Theme.amaterasu && !root.query.trim() && parent.height > 300
-                visible: active
-                sourceComponent: Rectangle {
-                    radius: 6
-                    color: "#171211"
-                    clip: true
-
-                    Image {
-                        id: fallbackArt
-                        anchors.fill: parent
-                        source: Quickshell.shellPath("assets/amaterasu.webp")
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        visible: customArt.status !== Image.Ready
-                    }
-                    Image {
-                        id: customArt
-                        anchors.fill: parent
-                        source: root.heroPath ? "file://" + root.heroPath.split("/").map(encodeURIComponent).join("/") : ""
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        visible: status === Image.Ready
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: "#e80b0807" }
-                            GradientStop { position: 0.65; color: "#220b0807" }
-                            GradientStop { position: 1; color: "#770b0807" }
-                        }
-                    }
-                    Column {
-                        anchors { left: parent.left; bottom: parent.bottom; margins: 14 }
-                        spacing: 3
-                        Text {
-                            text: clock.date.toLocaleTimeString(root.locale, "HH:mm")
-                            color: "#f7e6d2"
-                            font.family: Theme.headingFamily
-                            font.pixelSize: Theme.fontSize.xxl * 1.65
-                        }
-                        Text {
-                            text: clock.date.toLocaleDateString(root.locale, "dddd, d MMMM")
-                            color: "#ead6c1"
-                            font.family: Theme.fontMono
-                            font.pixelSize: Theme.fontSize.sm
-                        }
-                    }
-                }
-            }
-
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 54
-                radius: Theme.amaterasu ? 5 : Theme.radius.full
-                color: Theme.amaterasu ? Theme.background : Theme.surfaceVariant
+                radius: height / 2
+                color: Theme.background
                 border.width: Theme.borderWidth
                 border.color: searchInput.activeFocus ? Theme.borderFocus : Theme.borderSubtle
 
@@ -251,6 +195,60 @@ OverlayWindow {
 
             Loader {
                 Layout.fillWidth: true
+                Layout.preferredHeight: active ? Math.min(168, parent.height * 0.32) : 0
+                active: Theme.visageStyle && !root.query.trim() && parent.height > 300
+                visible: active
+                sourceComponent: Rectangle {
+                    radius: Theme.radius.lg
+                    color: "#171211"
+                    clip: true
+
+                    Image {
+                        id: fallbackArt
+                        anchors.fill: parent
+                        source: Quickshell.shellPath("assets/visage.webp")
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        visible: customArt.status !== Image.Ready
+                    }
+                    Image {
+                        id: customArt
+                        anchors.fill: parent
+                        source: root.heroPath ? "file://" + root.heroPath.split("/").map(encodeURIComponent).join("/") : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        visible: status === Image.Ready
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "#e80b0807" }
+                            GradientStop { position: 0.65; color: "#220b0807" }
+                            GradientStop { position: 1; color: "#770b0807" }
+                        }
+                    }
+                    Column {
+                        anchors { left: parent.left; bottom: parent.bottom; margins: 14 }
+                        spacing: 3
+                        Text {
+                            text: clock.date.toLocaleTimeString(root.locale, "HH:mm")
+                            color: "#f7e6d2"
+                            font.family: Theme.headingFamily
+                            font.pixelSize: Theme.fontSize.xxl * 1.65
+                        }
+                        Text {
+                            text: clock.date.toLocaleDateString(root.locale, "dddd, d MMMM")
+                            color: "#ead6c1"
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.fontSize.sm
+                        }
+                    }
+                }
+            }
+
+            Loader {
+                Layout.fillWidth: true
                 active: root.workspaces.length > 0 && !root.query.trim() && parent.height > 300
                 visible: active
                 sourceComponent: WorkspaceOverview {
@@ -267,7 +265,7 @@ OverlayWindow {
                 Layout.alignment: Qt.AlignLeft
                 leftPadding: 14
                 background: Rectangle {
-                    radius: Theme.amaterasu ? 4 : Theme.radius.full
+                    radius: Math.min(height / 2, Theme.radius.full)
                     color: Theme.surfaceVariant
                 }
                 model: [Language.text("Все приложения")].concat(root.categories)
@@ -299,7 +297,7 @@ OverlayWindow {
                     readonly property bool selected: root.selectedIndex === index
 
                     width: appList.width
-                    height: Math.max(Theme.amaterasu ? 42 : 54, Theme.fontSize.lg + Theme.fontSize.sm + 12)
+                    height: Math.max(Theme.visageStyle ? 42 : 54, Theme.fontSize.lg + Theme.fontSize.sm + 12)
                     radius: Theme.radius.md
                     color: selected ? Theme.accentContainer
                          : itemMouse.containsMouse ? Theme.interactiveHover : "transparent"

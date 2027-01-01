@@ -35,7 +35,7 @@ function viewportGeometry(input) {
     const area = usableArea(input);
     const bandTop = chromeThickness > 0
         ? edgeMargin + chromeThickness + margin : margin;
-    const bandBottom = margin;
+    const bandBottom = margin + ((input && input.footerThickness) || 0);
     const roomX = area.width - drawerWidth - margin * 2
         - (drawerWidth > 0 ? edgeMargin : 0);
     const roomY = area.height - bandTop - bandBottom;

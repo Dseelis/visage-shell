@@ -1,32 +1,67 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Wayland
 import qs.components
 import qs.core.config
 import qs.core.theme
+import qs.core.utils
 
-ExclusivePopup {
+PanelWindow {
     id: root
-    animatedContent: surface
 
-    required property Item target
+    property point menuPosition: Qt.point(0, 0)
     signal requested(string action)
 
-    implicitWidth: 244
-    implicitHeight: actions.implicitHeight + 16
-    anchor.item: target
-    anchor.edges: Edges.Bottom | Edges.Right
-    anchor.gravity: Edges.Bottom | Edges.Right
+    anchors { left: true; right: true; top: true; bottom: true }
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "visage-desktop-menu"
+    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
+    visible: false
 
-    Rectangle {
-        id: surface
+    function showAt(x, y) {
+        menuPosition = Qt.point(x, y);
+        PopupCoordinator.claim(root);
+        visible = true;
+        surface.forceActiveFocus();
+    }
+
+    function hidePopup() {
+        visible = false;
+    }
+
+    onVisibleChanged: if (!visible) PopupCoordinator.release(root)
+    Component.onDestruction: PopupCoordinator.release(root)
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.visible
+        onActivated: root.hidePopup()
+    }
+
+    MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: root.hidePopup()
+    }
+
+    RevealMotion { id: entry; active: root.visible; duration: Theme.duration.fast }
+
+    ShellSurface {
+        id: surface
+        width: Math.min(244, root.width)
+        height: actions.implicitHeight + 16
+        x: Math.max(0, Math.min(root.menuPosition.x, root.width - width))
+        y: Math.max(0, Math.min(root.menuPosition.y, root.height - height))
         radius: Theme.radius.lg
-        color: Theme.surface
-        border.color: Theme.border
-        focus: true
-        Keys.onEscapePressed: root.visible = false
+        opacity: entry.progress
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
 
         ColumnLayout {
             id: actions
@@ -52,7 +87,7 @@ ExclusivePopup {
                     cornerRadius: Theme.radius.sm
                     textAlignment: Text.AlignLeft
                     onClicked: {
-                        root.visible = false;
+                        root.hidePopup();
                         root.requested(modelData.action);
                     }
                 }

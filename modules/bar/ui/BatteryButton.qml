@@ -63,7 +63,7 @@ Button {
 
     background: Rectangle {
         radius: Theme.radius.full
-        color: popup.visible || root.hovered ? Theme.accentContainer : Theme.surfaceVariant
+        color: popup.visible || root.hovered ? Theme.accentContainer : (Theme.barItemPills ? Theme.surfaceVariant : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
     }
 
@@ -121,14 +121,10 @@ Button {
             }
         }
 
-        Rectangle {
+        ShellSurface {
             id: card
             anchors.fill: parent
             implicitHeight: column.implicitHeight + Theme.spacing.lg * 2
-            radius: Theme.radius.xl
-            color: Theme.surface
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
 
             Keys.onEscapePressed: popup.visible = false
 

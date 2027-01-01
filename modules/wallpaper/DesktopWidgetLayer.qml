@@ -9,7 +9,7 @@ Item {
     id: root
     readonly property var clockConfig: Config.desktopWidget("clock")
     readonly property var vitalsConfig: Config.desktopWidget("vitals")
-    readonly property int topInset: Theme.amaterasu ? 54 : Config.appearance.get("bar.side", "top") === "top"
+    readonly property int topInset: Theme.visageStyle ? 54 : Config.appearance.get("bar.side", "top") === "top"
         ? Config.appearance.get("bar.height", 40) + Config.appearance.get("bar.margin", 0) + 8 : 20
 
     Loader {
@@ -18,7 +18,7 @@ Item {
         x: Geometry.position(root.clockConfig.x, 24, root.width - width)
         y: Geometry.position(root.clockConfig.y, root.topInset, root.height - height)
         sourceComponent: DesktopClock {
-            digitSize: Math.round(Math.max(28, Math.min(Theme.amaterasu ? 126 : 92, root.width * 0.071)) * (root.clockConfig.scale ?? 1))
+            digitSize: Math.round(Math.max(28, Math.min(Theme.visageStyle ? 126 : 92, root.width * 0.071)) * (root.clockConfig.scale ?? 1))
             width: Math.min(implicitWidth, Math.max(0, root.width - 24))
         }
     }

@@ -48,13 +48,9 @@ ColumnLayout {
     }
 
     // Adapter header card
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: adapterRow.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         RowLayout {
             id: adapterRow
@@ -112,14 +108,10 @@ ColumnLayout {
     }
 
     // Devices card
-    Rectangle {
+    SettingsCard {
         visible: !!root.adapter && (!root.compact || root.adapter.enabled)
         Layout.fillWidth: true
         implicitHeight: devicesCol.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: devicesCol

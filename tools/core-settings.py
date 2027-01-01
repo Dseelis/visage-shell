@@ -15,8 +15,9 @@ SERVICES = runpy.run_path(str(TOOLS / "settings-services.py"))
 CLIPBOARD = runpy.run_path(str(TOOLS / "clipboard-store.py"))
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "my-de/appearance.json"
 STORE = runpy.run_path(str(TOOLS / "config-store.py"))
+SETUP = runpy.run_path(str(TOOLS / "setup-services.py"))
 LOCK = threading.RLock()
-VERSION = "v1.1 MARS"
+VERSION = (TOOLS.parent / "VERSION").read_text().strip()
 
 DESKTOP_METHODS = {
     "applications": "applications", "keyboard": "keyboard", "desktop": "desktop",
@@ -36,8 +37,8 @@ def configuration():
 
 CHOICES = {
     "motion.level": {"all", "half", "none"},
-    "theme.style": {"amaterasu"},
-    "theme.mode": {"light", "dark", "auto"},
+    "theme.style": {"visage"},
+    "theme.mode": {"light", "dark", "system", "auto"},
     "theme.accentMode": {"default", "manual", "wallpaper"},
     "interface.language": {"ru", "en", "uk"},
     "display.nightMode": {"off", "always", "schedule"},
@@ -64,7 +65,7 @@ IDLE_ART_LIMIT = 8192
 
 
 def validate_setting(key, value):
-    if key in {"bar.cpuCatEnabled", "bar.separators", "bar.workspaceKanji", "wallpaper.winterMode", "wallpaper.winterDrift", "wallpaper.winterWindowSnow", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
+    if key in {"visual.blur", "bar.cpuCatEnabled", "bar.separators", "bar.workspaceKanji", "wallpaper.winterMode", "wallpaper.winterDrift", "wallpaper.winterWindowSnow", "notifications.sound", "notifications.dndInGames", "audio.equalizerEnabled", "theme.applications.kitty", "theme.applications.prism", "theme.applications.gtk", "theme.applications.qt"} and type(value) is not bool:
         raise ValueError(f"Invalid toggle for {key}")
     if key == "audio.equalizerBands" and (not isinstance(value, list) or len(value) != 10 or any(
             type(gain) not in (int, float) or not -12 <= gain <= 12 for gain in value)):
@@ -82,12 +83,12 @@ def validate_setting(key, value):
         raise ValueError("Invalid time")
     if key == "theme.accent" and (not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value)):
         raise ValueError("Invalid accent color")
-    if key == "theme.amaterasu.name" and (not isinstance(value, str) or len(value) > 80):
+    if key == "theme.visage.name" and (not isinstance(value, str) or len(value) > 80):
         raise ValueError("Invalid profile name")
-    if key in ("theme.amaterasu.overviewVitals", "theme.amaterasu.desktopClock",
-               "theme.amaterasu.desktopVitals", "theme.amaterasu.wallpaperPreview") and type(value) is not bool:
+    if key in ("theme.visage.overviewVitals", "theme.visage.desktopClock",
+               "theme.visage.desktopVitals", "theme.visage.wallpaperPreview") and type(value) is not bool:
         raise ValueError(f"Invalid toggle for {key}")
-    if key == "theme.amaterasu.hero" and value != "":
+    if key == "theme.visage.hero" and value != "":
         path = DESKTOP["directory_path"](value)
         if not path.is_file() or not os.access(path, os.R_OK):
             raise ValueError("Не удалось открыть иллюстрацию профиля")
@@ -135,6 +136,34 @@ def capabilities():
             "chargeLimit": bool(list(Path("/sys/class/power_supply").glob("BAT*/charge_control_end_threshold"))),
             "backlight": bool(list(Path("/sys/class/backlight").glob("*"))),
             "keyboardBacklight": bool(list(Path("/sys/class/leds").glob("*::kbd_backlight")))}
+
+
+def backup(action="list", identifier=""):
+    manual = CONFIG.with_name("appearance.backup.json")
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    root = state / "visage-shell/backups"
+    backups = {"manual": manual} if manual.is_file() else {}
+    for folder in sorted(root.glob("install.*"), reverse=True):
+        if (folder / "appearance.json").is_file():
+            backups[folder.name] = folder / "appearance.json"
+    if action == "save":
+        STORE["write"](manual, configuration())
+        backups["manual"] = manual
+    elif action == "restore":
+        file = backups.get(identifier or "manual")
+        if file is None:
+            raise ValueError("Backup is unavailable")
+        selection = STORE["normalize_theme"](STORE["read"](file))
+        for key, value in selection.items():
+            if key not in STORE["SECTIONS"] or not isinstance(value, dict):
+                raise ValueError("Invalid settings backup")
+            validate_setting(key, value)
+        STORE["save"](selection, STORE["SECTIONS"])
+    elif action != "list":
+        raise ValueError("Unknown backup action")
+    return {"available": manual.is_file(), "backups": [
+        {"id": key, "label": "Ручная копия" if key == "manual" else key} for key in backups
+    ]}
 
 
 def dispatch(method, args):
@@ -186,19 +215,9 @@ def dispatch(method, args):
         if method in ("autostart", "touchpad", "shortcuts", "extensions"):
             return SERVICES[method](*args)
         if method == "backup":
-            action, = args
-            file = CONFIG.with_name("appearance.backup.json")
-            if action == "save":
-                selection = configuration()
-                STORE["write"](file, selection)
-            elif action == "restore":
-                selection = json.loads(file.read_text())
-                if not isinstance(selection, dict):
-                    raise ValueError("Invalid backup")
-                STORE["save"](selection, STORE["SECTIONS"])
-            elif action != "list":
-                raise ValueError("Unknown backup action")
-            return {"available": file.is_file()}
+            return backup(*args)
+        if method in ("region", "icons", "setup-bindings"):
+            return SETUP[method.replace("-", "_")](*args)
         if method == "clipboard":
             if args and args[0] == "capture":
                 raise ValueError("Invalid clipboard action")

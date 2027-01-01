@@ -24,13 +24,9 @@ ColumnLayout {
         onFailed: message => root.screenshotError = message
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: dirsCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: dirsCol

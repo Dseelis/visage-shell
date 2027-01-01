@@ -62,8 +62,8 @@ ColumnLayout {
         }
         Rectangle {
             anchors { left: parent.left; right: parent.right }
-            anchors.top: (Theme.amaterasu || Config.appearance.get("bar.side", "top") === "top") ? parent.top : undefined
-            anchors.bottom: !Theme.amaterasu && Config.appearance.get("bar.side", "top") === "bottom" ? parent.bottom : undefined
+            anchors.top: (Theme.visageStyle || Config.appearance.get("bar.side", "top") === "top") ? parent.top : undefined
+            anchors.bottom: !Theme.visageStyle && Config.appearance.get("bar.side", "top") === "bottom" ? parent.bottom : undefined
             height: 10
             color: Theme.surface
             border.color: Theme.borderSubtle
@@ -78,11 +78,11 @@ ColumnLayout {
                 property real liveX: -1
                 property real liveY: -1
                 readonly property bool isClock: modelData.id === "clock"
-                width: Math.round(Math.min(canvas.width * 0.66, (isClock ? Theme.amaterasu ? 166 : 62 : 103) * (options.scale ?? 1)))
+                width: Math.round(Math.min(canvas.width * 0.66, (isClock ? Theme.visageStyle ? 166 : 62 : 103) * (options.scale ?? 1)))
                 height: isClock ? clockPreview.implicitHeight + 6
                     : Math.round(62 * (options.scale ?? 1))
                 x: liveX >= 0 ? liveX : Geometry.position(options.x, 12, canvas.width - width)
-                y: liveY >= 0 ? liveY : Geometry.position(options.y, isClock ? 19 : Theme.amaterasu ? 95 : 73, canvas.height - height)
+                y: liveY >= 0 ? liveY : Geometry.position(options.y, isClock ? 19 : Theme.visageStyle ? 95 : 73, canvas.height - height)
                 visible: options.enabled
                 z: root.selected === modelData.id ? 2 : 1
                 radius: Theme.radius.sm
@@ -94,7 +94,7 @@ ColumnLayout {
                     id: clockPreview
                     visible: block.isClock
                     anchors.centerIn: parent
-                    digitSize: Math.round((Theme.amaterasu ? 24 : 27) * (block.options.scale ?? 1))
+                    digitSize: Math.round((Theme.visageStyle ? 24 : 27) * (block.options.scale ?? 1))
                     width: Math.min(implicitWidth, Math.max(0, block.width - 6))
                     height: implicitHeight
                 }
@@ -104,7 +104,7 @@ ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 4
                     textFormat: Text.PlainText
-                    text: !block.isClock && Theme.amaterasu ? "稼働状況" : Language.text(block.modelData.title)
+                    text: Language.text(block.modelData.title)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.WordWrap

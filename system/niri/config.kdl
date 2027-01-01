@@ -355,6 +355,11 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Терминал" { spawn-sh "qs ipc call shell openTerminal || exec alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    Mod hotkey-overlay-title="Центр управления" {
+        release {
+            spawn "qs" "ipc" "call" "shell" "toggleControls";
+        }
+    }
     Mod+Space hotkey-overlay-title="Меню приложений" { spawn "qs" "ipc" "call" "shell" "toggleLauncher"; }
     Mod+S hotkey-overlay-title="Настройки" { spawn "qs" "ipc" "call" "shell" "toggleSettings"; }
     Mod+Shift+Q hotkey-overlay-title="Питание и сессия" { spawn "qs" "ipc" "call" "shell" "togglePower"; }
@@ -661,3 +666,8 @@ include "visage-privacy.kdl"
 include "visage-game-mode.kdl"
 
 include "visage-cursor.kdl"
+
+layer-rule {
+    match namespace="^visage-launcher$"
+    focus-on-type-in-overview true
+}

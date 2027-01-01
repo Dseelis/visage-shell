@@ -18,13 +18,9 @@ ColumnLayout {
         onSucceeded: result => root.tools = result.tools
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: cardCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: cardCol

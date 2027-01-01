@@ -41,13 +41,9 @@ ColumnLayout {
     }
 
     // Card: Add to autostart
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: addCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: addCol
@@ -123,13 +119,9 @@ ColumnLayout {
     }
 
     // Card: Autostart entries with icons
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: listCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: listCol

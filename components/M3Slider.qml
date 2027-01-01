@@ -5,15 +5,18 @@ import qs.core.theme
 Slider {
     id: control
 
+    property string trackIcon: ""
+
     implicitWidth: 180
-    implicitHeight: 28
+    implicitHeight: trackIcon ? 48 : 28
     hoverEnabled: true
     opacity: enabled ? 1 : 0.5
 
     readonly property real gap: 5
-    readonly property real trackHeight: 8
+    readonly property real trackHeight: trackIcon ? 36 : 8
     readonly property real thumbW: control.pressed ? 3 : 4
-    readonly property real thumbH: control.pressed ? 24 : control.hovered ? 22 : 20
+    readonly property real thumbH: control.trackIcon ? (control.pressed ? 44 : 42)
+        : control.pressed ? 24 : control.hovered ? 22 : 20
     readonly property real handleCenter: background.x + control.visualPosition * control.availableWidth
 
     background: Item {
@@ -42,13 +45,13 @@ Slider {
             height: parent.height
             radius: height / 2
             color: Theme.surfaceElevated
-            border.width: 1
+            border.width: control.trackIcon ? 0 : 1
             border.color: Theme.borderSubtle
         }
 
         // End stop dot (signature M3 touch)
         Rectangle {
-            visible: control.visualPosition < 0.94
+            visible: !control.trackIcon && control.visualPosition < 0.94
             anchors.right: parent.right
             anchors.rightMargin: 2
             anchors.verticalCenter: parent.verticalCenter
@@ -57,6 +60,17 @@ Slider {
             radius: 2
             color: Theme.primary
             opacity: 0.7
+        }
+
+        ShellIcon {
+            visible: !!control.trackIcon
+            anchors.right: parent.right
+            anchors.rightMargin: 13
+            anchors.verticalCenter: parent.verticalCenter
+            name: control.trackIcon
+            size: 17
+            color: control.visualPosition * parent.width - control.gap >= x + width
+                ? Theme.onPrimary : Theme.textPrimary
         }
     }
 

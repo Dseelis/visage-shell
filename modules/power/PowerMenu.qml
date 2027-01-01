@@ -41,14 +41,10 @@ OverlayWindow {
         }
     }
 
-    Rectangle {
+    ShellSurface {
         id: card
         width: 340
         implicitHeight: layout.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.border
         focus: root.open
 
         Keys.onUpPressed: selectedIndex = (selectedIndex - 1 + actions.length) % actions.length

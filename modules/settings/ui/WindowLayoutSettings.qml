@@ -22,6 +22,9 @@ ColumnLayout {
             center.currentIndex = ["never", "always", "on-overflow"].indexOf(result.layoutExtra[0]);
             widthPercent.value = result.layoutExtra[1];
             animation.value = result.layoutExtra[2];
+            const extra = result.niri2612 || [0, 0];
+            transparentBackdrop.checked = !!extra[0];
+            fullscreenVrr.checked = !!extra[1];
         }
         onFailed: message => root.message = message
     }
@@ -96,6 +99,16 @@ ColumnLayout {
         SettingText { text: Language.text("Анимации Niri, %") }
         VisageSpinBox { id: animation; from: 0; to: 200; stepSize: 10; value: 100; editable: true }
     }
+    RowLayout {
+        Layout.fillWidth: true
+        SettingText { text: Language.text("Прозрачный фон в полном экране") }
+        VisageSwitch { id: transparentBackdrop; enabled: !job.running }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        SettingText { text: Language.text("VRR только в полном экране") }
+        VisageSwitch { id: fullscreenVrr; enabled: !job.running }
+    }
 
     SettingButton {
         text: Language.text("Применить")
@@ -104,7 +117,8 @@ ColumnLayout {
         onClicked: {
             root.message = "";
             job.start(["desktop", "layout"].concat(root.values.map(value => String(value)),
-                [["never", "always", "on-overflow"][center.currentIndex], String(widthPercent.value), String(animation.value)]));
+                [["never", "always", "on-overflow"][center.currentIndex], String(widthPercent.value), String(animation.value),
+                 transparentBackdrop.checked ? "1" : "0", fullscreenVrr.checked ? "1" : "0"]));
         }
     }
 

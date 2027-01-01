@@ -20,13 +20,13 @@ ColumnLayout {
         { name: "Violet",      hex: "#A78BFA" }
     ]
 
-    AmaterasuOptions { Layout.fillWidth: true }
+    DesktopAppearancePreview { Layout.fillWidth: true }
 
-    Rectangle {
+    VisageOptions { Layout.fillWidth: true }
+
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: languageControls.implicitHeight + 32
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
 
         ColumnLayout {
             id: languageControls
@@ -61,14 +61,19 @@ ColumnLayout {
         }
     }
 
+    SettingsCard {
+        Layout.fillWidth: true
+        implicitHeight: iconOptions.implicitHeight + 28
+        IconThemeOptions {
+            id: iconOptions
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+        }
+    }
+
     // Тема оформления
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: themeCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: themeCol
@@ -96,6 +101,7 @@ ColumnLayout {
                     model: [
                         { id: "dark",   label: Language.text("Тёмная") },
                         { id: "light", label: Language.text("Светлая") },
+                        { id: "system", label: Language.text("Системная") },
                         { id: "auto", label: Language.text("По времени") }
                     ]
                     delegate: Button {
@@ -175,13 +181,9 @@ ColumnLayout {
     }
 
     // Акцентный цвет
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: accCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: accCol
@@ -324,13 +326,9 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: motionOptions.implicitHeight + 2 * Theme.spacing.lg
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: motionOptions

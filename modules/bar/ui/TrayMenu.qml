@@ -73,13 +73,10 @@ BarPopup {
         }
     }
 
-    Rectangle {
+    ShellSurface {
         id: card
         anchors.fill: parent
         radius: Theme.radius.lg
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ScrollView {
             anchors {

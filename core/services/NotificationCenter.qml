@@ -30,6 +30,18 @@ Singleton {
         }
     }
 
+    function removeHistory(index) {
+        if (index < 0 || index >= history.length)
+            return;
+        const copy = history.slice();
+        copy.splice(index, 1);
+        history = copy;
+    }
+
+    function clearHistory() {
+        history = [];
+    }
+
     onDndChanged: if (dnd) closeToast()
 
     property bool warned: false
@@ -82,8 +94,11 @@ Singleton {
         keepOnReload: true
         bodySupported: true
         onNotification: notification => {
+            const rawImage = notification.image || (notification.hints ? (notification.hints["image-path"] || notification.hints["image_path"] || "") : "");
+            const img = rawImage ? String(rawImage) : "";
+            const imageSource = img && !img.includes("://") && img.startsWith("/") ? "file://" + img : img;
             const item = { app: notification.appName, desktopEntry: notification.desktopEntry, title: notification.summary,
-                body: notification.body, time: Date.now() };
+                body: notification.body, image: imageSource, time: Date.now() };
             notification.tracked = true;
             if (root.record(item))
                 root.activeNotification = notification;

@@ -52,13 +52,10 @@ ColumnLayout {
         visible: root.section === "main"
         spacing: Theme.spacing.md
 
-        Rectangle {
+        SettingsCard {
             Layout.fillWidth: true
             visible: root.micLinks.some(link => link.state === PwLinkState.Active) || !Pipewire.ready
             implicitHeight: statusText.implicitHeight + Theme.spacing.md * 2
-            radius: Theme.radius.md
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
             border.color: !Pipewire.ready ? Theme.error : Theme.warning
 
             SettingText {
@@ -70,13 +67,9 @@ ColumnLayout {
         }
 
         // Card: Output & Input devices
-        Rectangle {
+        SettingsCard {
             Layout.fillWidth: true
             implicitHeight: devicesCol.implicitHeight + Theme.spacing.lg * 2
-            radius: Theme.radius.lg
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
 
             ColumnLayout {
                 id: devicesCol
@@ -131,13 +124,9 @@ ColumnLayout {
         }
 
         // Card: Notification sound
-        Rectangle {
+        SettingsCard {
             Layout.fillWidth: true
             implicitHeight: soundCol.implicitHeight + Theme.spacing.lg * 2
-            radius: Theme.radius.lg
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
 
             ColumnLayout {
                 id: soundCol
@@ -192,14 +181,10 @@ ColumnLayout {
         }
 
         // Card: Per-app volume mixer
-        Rectangle {
+        SettingsCard {
             visible: root.streamNodes.length > 0
             Layout.fillWidth: true
             implicitHeight: streamsCol.implicitHeight + Theme.spacing.lg * 2
-            radius: Theme.radius.lg
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
 
             ColumnLayout {
                 id: streamsCol

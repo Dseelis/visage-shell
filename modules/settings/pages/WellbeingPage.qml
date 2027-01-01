@@ -201,15 +201,11 @@ ColumnLayout {
         }
 
         // 7-day average
-        Rectangle {
+        SettingsCard {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.fillHeight: true
             implicitHeight: kpiAvg.implicitHeight + Theme.spacing.md * 2
-            radius: Theme.radius.md
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
 
             ColumnLayout {
                 id: kpiAvg
@@ -235,15 +231,11 @@ ColumnLayout {
         }
 
         // Active apps count
-        Rectangle {
+        SettingsCard {
             Layout.fillWidth: true
             Layout.preferredWidth: 0.7
             Layout.fillHeight: true
             implicitHeight: kpiApps.implicitHeight + Theme.spacing.md * 2
-            radius: Theme.radius.md
-            color: Theme.surfaceVariant
-            border.width: Theme.borderWidth
-            border.color: Theme.borderSubtle
 
             ColumnLayout {
                 id: kpiApps
@@ -270,13 +262,9 @@ ColumnLayout {
     }
 
     // Interactive 7-day bar chart
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: chartCol.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: chartCol
@@ -372,13 +360,9 @@ ColumnLayout {
     }
 
     // Apps breakdown card
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: appsCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: appsCol

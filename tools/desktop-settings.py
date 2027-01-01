@@ -235,6 +235,7 @@ def desktop(section=None, *values):
         first = path.read_text().splitlines() if path.exists() else []
         state = json.loads(first[0][len(marker):]) if first and first[0].startswith(marker) else defaults
         state.setdefault("layoutExtra", defaults["layoutExtra"])
+        state.setdefault("niri2612", [0, 0])
         if section == "mouse":
             profile, speed, scroll = values
             speed, scroll = int(speed), int(scroll)
@@ -243,11 +244,16 @@ def desktop(section=None, *values):
             state["mouse"] = [profile, speed, scroll]
         elif section == "layout":
             settings = list(map(int, values[:7]))
-            if len(values) == 10:
+            if len(values) in (10, 12):
                 center, width, speed = values[7], int(values[8]), int(values[9])
                 if center not in ("never", "always", "on-overflow") or not 10 <= width <= 100 or not 0 <= speed <= 200:
                     raise ValueError("Invalid column or animation settings")
                 state["layoutExtra"] = [center, width, speed]
+                if len(values) == 12:
+                    t_bg, fs_vrr = int(values[10]), int(values[11])
+                    if t_bg not in (0, 1) or fs_vrr not in (0, 1):
+                        raise ValueError("Invalid Niri v26.12 layout settings")
+                    state["niri2612"] = [t_bg, fs_vrr]
             elif len(values) != 7:
                 raise ValueError("Invalid window settings")
             bounds = [(0, 48), (0, 8), (0, 1), (0, 80), (0, 32), (0, 8), (1, 12)]
@@ -260,6 +266,7 @@ def desktop(section=None, *values):
         if section:
             profile, speed, scroll = state["mouse"]
             gap, border, shadow, blur, radius, focus, count = state["layout"]
+            t_bg, fs_vrr = state["niri2612"]
             content = marker + json.dumps(state) + "\n"
             content += ('input {\n    mouse {\n'
                         f'        accel-profile "{profile}"\n        accel-speed {speed / 100:.2f}\n'
@@ -270,14 +277,17 @@ def desktop(section=None, *values):
                         f'    gaps {gap}\n'
                         f'    center-focused-column "{center}"\n'
                         f'    default-column-width {{ proportion {width / 100:.2f}; }}\n'
-                        f'    border {{ {"on" if border else "off"}; width {max(1, border)}; }}\n'
-                        f'    shadow {{ {"on" if shadow else "off"}; softness {blur}; }}\n'
-                        f'    focus-ring {{ {"on" if focus else "off"}; width {max(1, focus)}; }}\n'
+                        + ('    fullscreen-backdrop-color "transparent"\n' if t_bg else '')
+                        + f'    border {{ {"on" if border else "off"}; width {max(1, border)}; }}\n'
+                        + f'    shadow {{ {"on" if shadow else "off"}; softness {blur}; }}\n'
+                        + f'    focus-ring {{ {"on" if focus else "off"}; width {max(1, focus)}; }}\n'
                         '}\n')
             motion = "off" if animation == 0 else f"slowdown {animation / 100:.2f}"
             content += f"animations {{ {motion}; }}\n"
             if radius:
                 content += f'window-rule {{ geometry-corner-radius {radius}; clip-to-geometry true; }}\n'
+            if fs_vrr:
+                content += 'window-rule { variable-refresh-rate "fullscreen-only"; }\n'
             content += "".join(f'workspace "visage-{number}" {{}}\n' for number in range(1, count + 1))
             write_niri_include(path, config, content)
         return state

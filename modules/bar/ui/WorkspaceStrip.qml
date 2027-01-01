@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: wsRow.implicitWidth + (itemHeight <= 22 ? 4 : 6)
     implicitHeight: itemHeight
     radius: Theme.radius.full
-    color: Theme.surfaceVariant
+    color: Theme.barItemPills ? Theme.surfaceVariant : "transparent"
 
     onWorkspacesChanged: {
         if (workspaces.some(workspace => workspace.is_active && workspace.id === pendingId)) {

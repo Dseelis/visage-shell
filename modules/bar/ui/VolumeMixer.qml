@@ -34,13 +34,9 @@ BarPopup {
 
     onVisibleChanged: if (visible) card.forceActiveFocus()
 
-    Rectangle {
+    ShellSurface {
         id: card
         anchors.fill: parent
-        color: Theme.surface
-        radius: Theme.radius.xl
-        border.color: Theme.borderSubtle
-        border.width: Theme.borderWidth
         Keys.onEscapePressed: root.hidePopup()
 
         ColumnLayout {

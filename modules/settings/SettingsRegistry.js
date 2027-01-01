@@ -30,11 +30,14 @@ const pages = [
     {id: "shortcuts", group: "devices", title: "Горячие клавиши", file: "ShortcutsPage.qml", words: "shortcut binding command сочетание клавиши клавіші"},
     {id: "network", group: "connectivity", title: "Сеть", file: "NetworkPage.qml", words: "wifi ethernet ssid LAN internet сеть интернет мережа"},
     {id: "bluetooth", group: "connectivity", title: "Bluetooth", file: "BluetoothPage.qml", words: "adapter pair headphones сопряжение навушники"},
-    {id: "appearance", group: "appearance", title: "Тема и акцент", file: "AppearancePage.qml", words: "theme accent style amaterasu light dark automatic font language animation motion kitty prism gtk libadwaita qt qt6ct qbittorrent анимации цвет стиль шрифт язык мова", reset: ["theme", "interface", "motion"]},
+    {id: "appearance", group: "appearance", title: "Тема и акцент", file: "AppearancePage.qml", words: "theme accent style visage light dark automatic font language animation motion kitty prism gtk libadwaita qt qt6ct qbittorrent анимации цвет стиль шрифт язык мова", reset: ["theme", "interface", "motion"]},
+    {id: "surfaces", group: "appearance", title: "Поверхности", file: "SurfacesPage.qml", words: "glass opacity transparency стекло прозрачность непрозрачность фон", reset: ["visual.opacity", "visual.blur"]},
     {id: "cursor", group: "appearance", title: "Курсор", file: "CursorPage.qml", words: "cursor pointer bibata modern ice aur указатель вказівник"},
     {id: "wallpaper", group: "appearance", title: "Обои", file: "WallpaperPage.qml", words: "wallpaper background фон изображение шпалери", reset: ["wallpaper"]},
-    {id: "typography", group: "appearance", title: "Типографика", file: "TypographyPage.qml", words: "text font scale border radius opacity шрифт текст радиус масштаб", reset: ["typography", "visual"]},
+    {id: "typography", group: "appearance", title: "Типографика", file: "TypographyPage.qml", words: "text font scale border radius opacity шрифт текст радиус масштаб", reset: ["typography", "visual.radius", "visual.borderWidth"]},
     {id: "panel", group: "desktop", title: "Панель и трей", file: "WindowsBarPage.qml", words: "panel bar tray indicator widget часы трей панель", properties: {section: "panel"}, reset: ["bar"]},
+    {id: "dock", group: "desktop", title: "Док", file: "DockPage.qml", words: "dock pinned launcher док расположение панель значки", reset: ["bar.dockEnabled", "bar.dockSize", "bar.dockSide", "bar.dockAlignment"]},
+    {id: "controls", group: "desktop", title: "Центр управления", file: "ControlsPage.qml", words: "controls drawer quick settings media notifications calendar центр управления быстрые настройки плеер уведомления", reset: ["controls"]},
     {id: "directories", group: "desktop", title: "Каталоги", file: "DirectoriesPage.qml", words: "folders directory wallpaper screenshot pictures каталоги папки обои скриншоты шпалери знімки"},
     {id: "launcher", group: "desktop", title: "Лаунчер", file: "LauncherPage.qml", words: "launcher pinned recent keyboard запуск закрепы", reset: ["launcher"]},
     {id: "widgets", group: "desktop", title: "Виджеты", file: "WidgetsPage.qml", words: "widget calendar media monitor календарь медиаплеер"},
@@ -50,3 +53,23 @@ const pages = [
     {id: "fastfetch", group: "about", title: "Fastfetch", file: "FastfetchPage.qml", words: "terminal info logo modules neofetch терминал логотип система"},
     {id: "about", group: "about", title: "О системе", file: "AboutPage.qml", words: "version diagnostics hardware версия диагностика"}
 ];
+
+const pageIcons = {
+    overview: "overview", display: "sun", monitors: "system", audio: "audio", wellbeing: "clock",
+    power: "power", mouse: "devices", keyboard: "devices", touchpad: "devices",
+    shortcuts: "devices", network: "connectivity", bluetooth: "bluetooth",
+    appearance: "appearance", surfaces: "windows", cursor: "pin", wallpaper: "wallpaper",
+    typography: "edit", panel: "desktop", dock: "applications", controls: "controls", directories: "clipboard",
+    launcher: "applications", widgets: "overview", lock: "pin", screensaver: "moon",
+    windows: "windows", applications: "applications", autostart: "clock",
+    notifications: "notifications", clipboard: "clipboard", store: "store",
+    updates: "updates", fastfetch: "system", about: "about"
+};
+
+
+const categoryIcons = {
+    overview: "overview", system: "system", devices: "devices", connectivity: "connectivity",
+    appearance: "appearance", desktop: "desktop", windows: "windows", applications: "applications",
+    notifications: "notifications", clipboard: "clipboard", store: "store",
+    updates: "updates", about: "about"
+};

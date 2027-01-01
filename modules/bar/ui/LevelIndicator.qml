@@ -20,7 +20,7 @@ Rectangle {
     implicitWidth: contents.implicitWidth + horizontalPadding * 2
     implicitHeight: itemHeight
     radius: Theme.radius.full
-    color: hover.hovered && percent >= 0 ? Theme.accentContainer : Theme.surfaceVariant
+    color: hover.hovered && percent >= 0 ? Theme.accentContainer : (Theme.barItemPills ? Theme.surfaceVariant : "transparent")
     Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
 
     Accessible.name: label + " " + levelText

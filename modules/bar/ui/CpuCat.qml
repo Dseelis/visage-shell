@@ -139,13 +139,10 @@ TonalButton {
         popupHeight: details.implicitHeight + 24
         animatedContent: surface
 
-        Rectangle {
+        ShellSurface {
             id: surface
             anchors.fill: parent
-            color: Theme.surface
             radius: Theme.radius.md
-            border.color: Theme.border
-            border.width: Theme.borderWidth
 
             RowLayout {
                 id: details

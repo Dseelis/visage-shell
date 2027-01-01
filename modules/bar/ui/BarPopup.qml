@@ -140,14 +140,15 @@ PanelWindow {
 
         transform: [
             Scale {
-                origin.x: card.width / 2
+                origin.x: root.sideways ? (card.leftOfTarget >= 4 ? card.width : 0)
+                    : Math.max(0, Math.min(card.width, card.anchorX + (root.target?.width ?? 0) / 2 - card.x))
                 origin.y: root.sideways ? card.height / 2 : root.atBottom ? card.height : 0
-                xScale: 0.94 + 0.06 * entry.progress
-                yScale: 0.94 + 0.06 * entry.progress
+                xScale: 0.98 + 0.02 * entry.progress
+                yScale: 0.98 + 0.02 * entry.progress
             },
             Translate {
-                x: root.sideways ? (1 - entry.progress) * (card.leftOfTarget >= 4 ? 8 : -8) : 0
-                y: root.sideways ? 0 : (1 - entry.progress) * (root.atBottom ? 10 : -10)
+                x: root.sideways ? (1 - entry.progress) * (card.leftOfTarget >= 4 ? 6 : -6) : 0
+                y: root.sideways ? 0 : (1 - entry.progress) * (root.atBottom ? 6 : -6)
             }
         ]
 

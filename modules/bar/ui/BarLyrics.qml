@@ -33,7 +33,7 @@ Rectangle {
     implicitHeight: 28
     implicitWidth: Math.min(maximumWidth, 30 + Math.ceil(BarLyricsService.lines.reduce(
         (longest, line) => Math.max(longest, metrics.advanceWidth(line.text)), metrics.advanceWidth("…"))))
-    radius: Theme.amaterasu ? 5 : Theme.radius.full
+    radius: Theme.visageStyle ? 5 : Theme.radius.full
     color: hit.containsMouse || menu.visible ? Theme.interactiveHover : "transparent"
 
     Accessible.role: Accessible.Button
@@ -71,7 +71,7 @@ Rectangle {
             text: root.lyrics
             color: root.line?.words.length ? Theme.textSecondary : Theme.textPrimary
             textFormat: Text.PlainText
-            font.family: Theme.amaterasu ? Theme.fontMono : Theme.fontFamily
+            font.family: Theme.visageStyle ? Theme.fontMono : Theme.fontFamily
             font.pixelSize: Theme.fontSize.sm
             font.weight: Font.Medium
         }
@@ -142,13 +142,10 @@ Rectangle {
         popupWidth: Math.max(172, actions.implicitWidth + 16)
         popupHeight: actions.implicitHeight + 16
 
-        Rectangle {
+        ShellSurface {
             id: surface
             anchors.fill: parent
-            color: Theme.surface
             radius: Theme.radius.md
-            border.color: Theme.border
-            border.width: Theme.borderWidth
             focus: true
             Keys.onEscapePressed: menu.hidePopup()
 

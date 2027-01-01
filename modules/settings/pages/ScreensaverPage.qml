@@ -43,15 +43,10 @@ ColumnLayout {
             Config.appearance.set("idle.art", value);
     }
 
-    component Card: Rectangle {
+    component Card: SettingsCard {
         default property alias content: column.data
         Layout.fillWidth: true
         implicitHeight: column.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
-
         ColumnLayout {
             id: column
             anchors {

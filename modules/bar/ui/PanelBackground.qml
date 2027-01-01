@@ -6,13 +6,19 @@ Item {
     id: root
     required property string style
     required property bool atBottom
+    property color fillColor: Theme.surface
+    property color highlightColor: fillColor
     required property real cornerRadius
     readonly property real curve: Math.max(0, Math.min(cornerRadius, height / 2, width / 6))
 
     Rectangle {
         anchors.fill: parent
         visible: root.style !== "flare"
-        color: Theme.surface
+        color: root.fillColor
+        gradient: Gradient {
+            GradientStop { position: 0; color: root.highlightColor }
+            GradientStop { position: 1; color: root.fillColor }
+        }
         radius: root.style === "flat" || root.style === "hug" ? 0 : root.curve
         topLeftRadius: root.style === "inner" && !root.atBottom ? 0 : radius
         topRightRadius: topLeftRadius
@@ -29,7 +35,7 @@ Item {
 
         ShapePath {
             strokeWidth: -1
-            fillColor: Theme.surface
+            fillColor: root.fillColor
             startX: 0
             startY: 0
             PathLine { x: root.width; y: 0 }

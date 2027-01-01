@@ -18,13 +18,10 @@ ColumnLayout {
         onSucceeded: result => root.options = result.tools
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         visible: root.options.swaylock !== true
         implicitHeight: warnText.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
         border.color: Theme.warning
 
         SettingText {
@@ -35,13 +32,9 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: cardCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: cardCol

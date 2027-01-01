@@ -33,14 +33,16 @@ ColumnLayout {
         Config.appearance.set("launcher.pinned", copy);
     }
 
+    DesktopAppearancePreview {
+        Layout.fillWidth: true
+        compact: true
+        sample: "dock"
+    }
+
     // Card: Add pinned app
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: addRow.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: addRow
@@ -77,13 +79,9 @@ ColumnLayout {
     }
 
     // Card: Pinned apps list with icons and reordering
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: listCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: listCol

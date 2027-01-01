@@ -14,13 +14,9 @@ ColumnLayout {
         item => appFilter.currentIndex <= 0 || item.app === appFilter.currentText)
 
     // Card: General notification behavior
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: generalCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: generalCol
@@ -127,13 +123,9 @@ ColumnLayout {
     }
 
     // Card: Notification sound
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: soundCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         RowLayout {
             id: soundCol
@@ -164,13 +156,9 @@ ColumnLayout {
     }
 
     // Card: History & per-app mute
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: historyCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: historyCol

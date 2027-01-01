@@ -48,13 +48,20 @@ ColumnLayout {
 
     signal openPage(string page)
 
+    DesktopAppearancePreview {
+        Layout.fillWidth: true
+        sample: "wallpaper"
+        wallpaper: root.currentPath
+        fit: root.currentFit
+    }
+
     SettingButton {
         text: Language.text("Папка обоев")
         onClicked: root.openPage("directories")
     }
 
     RowLayout {
-        visible: Theme.amaterasu && !Ryogami.available
+        visible: Theme.visageStyle && !Ryogami.available
         SettingText { text: Language.text("Эффект смены обоев") }
         VisageComboBox {
             model: ["random"].concat(RyokuTransitions.names)
@@ -64,13 +71,9 @@ ColumnLayout {
     }
 
     // Путь к файлу обоев
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: pathCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.md
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: pathCol

@@ -6,16 +6,16 @@ import qs.core.theme
 
 Rectangle {
     id: root
-    readonly property var options: Config.appearance.get("theme.amaterasu", {})
+    readonly property var options: Config.appearance.get("theme.visage", {})
     readonly property string wallpaper: Config.appearance.get("wallpaper.path", "")
 
     function setOption(key, value) {
         if (options[key] !== value)
-            Config.appearance.set("theme.amaterasu." + key, value);
+            Config.appearance.set("theme.visage." + key, value);
     }
 
     function preset(detailed) {
-        Config.appearance.set("theme.amaterasu", Object.assign({}, options, {
+        Config.appearance.set("theme.visage", Object.assign({}, options, {
             overviewVitals: detailed, desktopClock: true, desktopVitals: detailed
         }));
     }

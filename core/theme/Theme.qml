@@ -9,7 +9,9 @@ Singleton {
     id: root
 
     // ===== состояние (из appearance.json) =====
-    readonly property bool amaterasu: true
+    readonly property bool visageStyle: true
+    readonly property string barStyle: Config.appearance.get("bar.itemStyle", "pills")
+    readonly property bool barItemPills: barStyle === "pills"
     readonly property string mode: Config.appearance.get("theme.mode", "dark")
     readonly property string accentMode: Config.appearance.get("theme.accentMode", "wallpaper")
     readonly property string motionLevel: Config.appearance.get("motion.level",
@@ -17,12 +19,13 @@ Singleton {
     readonly property bool reducedMotion: motionLevel === "none" || motionFactor === 0
     readonly property bool fullMotion: motionLevel === "all" && motionFactor > 0
     readonly property bool isDark: mode === "auto"
-        ? clock.date.getHours() < 7 || clock.date.getHours() >= 21 : mode !== "light"
+        ? clock.date.getHours() < 7 || clock.date.getHours() >= 21
+        : mode === "system" ? Qt.styleHints.colorScheme !== Qt.Light : mode !== "light"
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     // ===== Акцент =====
-    readonly property color defaultAccent: "#B6534E"
+    readonly property color defaultAccent: "#C57449"
     readonly property color manualAccent: _safeColor(Config.appearance.get("theme.accent", ""), defaultAccent)
     readonly property color wallpaperAccent: WallpaperAccent.colorHex || defaultAccent
 
@@ -32,8 +35,8 @@ Singleton {
 
     // ===== Material Design 3 тональные палитры =====
     readonly property var _dark: ({
-        background: "#0A0909", surface: "#141211", surfaceVariant: "#211D1A",
-        surfaceElevated: "#2D2622", surfaceOverlay: "#800C0908", surfaceInverse: "#F1E1CC",
+        background: "#1D1210", surface: "#2B1915", surfaceVariant: "#3B211A",
+        surfaceElevated: "#4B2A21", surfaceOverlay: "#800C0908", surfaceInverse: "#F1E1CC",
         textPrimary: "#F2E1CD", textSecondary: "#D0B7A9", textTertiary: "#B29486",
         textDisabled: "#806C66", textInverse: "#281819",
         border: "#59413B", borderSubtle: "#493436", borderStrong: "#846458",
@@ -86,6 +89,17 @@ Singleton {
     readonly property color containerInk: contrastRatio(root.textPrimary, root.accentContainer) >= 4.5
         ? root.textPrimary : readableOn(root.accentContainer)
     readonly property alias onAccentContainer: root.containerInk
+
+    readonly property color primaryContainer: accentContainer
+    readonly property color onPrimaryContainer: onAccentContainer
+    readonly property color secondary: textSecondary
+    readonly property color tertiary: isDark ? _p.info : _p.warning
+    readonly property color surfaceContainer: surfaceVariant
+    readonly property color onSurface: textPrimary
+    readonly property color outline: borderSubtle
+    readonly property bool backdropBlur: Config.appearance.get("visual.blur", true)
+    readonly property int displaySize: Math.round(48 * textScale)
+    readonly property int heroRadius: Math.round(32 * radiusScale)
 
     // ===== Border =====
     readonly property color border: tintedSurface(_p.border, 0.16)
@@ -142,7 +156,7 @@ Singleton {
 
     // ===== Public API =====
     function setMode(m) {
-        if (["light", "dark", "auto"].indexOf(m) < 0) {
+        if (["light", "dark", "system", "auto"].indexOf(m) < 0) {
             Logger.warning("Theme", "invalid mode: " + m);
             return;
         }

@@ -11,6 +11,7 @@ import qs.core.services
 import qs.core.theme
 import qs.core.utils
 import qs.core.compositor
+import "../../core/config/BarAppearance.js" as BarAppearance
 import "ui"
 import "../settings/pages" as SettingsPages
 
@@ -36,9 +37,14 @@ Variants {
             activePopups = visible ? next.concat(owner) : next;
         }
         readonly property bool edgeFlow: Config.appearance.get("bar.edgeFlow", false)
+        readonly property bool noPills: Theme.barStyle !== "pills"
+        readonly property bool cleanBar: Theme.barStyle === "clean"
         readonly property int configuredMargin: Config.appearance.get("bar.margin", 0)
         readonly property int widthPercent: Config.appearance.get("bar.width", 100)
-        readonly property string shape: Config.appearance.get("bar.shape", "islands")
+        readonly property string shape: BarAppearance.shape(Config.appearance.get("bar", {}))
+        readonly property int backgroundOpacity: Config.appearance.get("bar.opacity", 95)
+        readonly property color bodyColor: BarAppearance.color(Theme.surface, backgroundOpacity)
+        readonly property color groupColor: BarAppearance.color(Theme.surfaceVariant, backgroundOpacity)
         readonly property bool hug: !edgeFlow && shape === "hug"
         readonly property bool floating: !edgeFlow && shape === "float"
         readonly property bool iiStyle: hug || floating
@@ -125,8 +131,10 @@ Variants {
             PanelBackground {
                 id: background
                 anchors.fill: parent
-                visible: bar.shape !== "islands" && (!bar.edgeFlow || !bar.expanded)
+                visible: !bar.cleanBar && bar.shape !== "islands" && (!bar.edgeFlow || !bar.expanded)
                 style: bar.shape
+                fillColor: bar.bodyColor
+                highlightColor: bar.groupColor
                 cornerRadius: bar.cornerRadius
                 atBottom: bar.atBottom
             }
@@ -160,10 +168,16 @@ Variants {
                             anchors.verticalCenter: parent.verticalCenter
                             x: zone.modelData === "left" ? 0 : zone.width - width
                             radius: Math.min(height / 2, bar.iiStyle ? Math.max(8, bar.cornerRadius) : bar.cornerRadius)
-                            color: bar.edgeFlow ? "transparent"
-                                : bar.shape === "islands" ? Theme.surface
-                                : bar.iiStyle || zone.center ? Theme.surfaceVariant : "transparent"
-                            border.width: bar.shape === "islands" && !bar.edgeFlow ? Theme.borderWidth : 0
+                            color: bar.noPills || bar.edgeFlow ? "transparent"
+                                : bar.shape === "islands" ? bar.bodyColor
+                                : bar.iiStyle || zone.center ? bar.groupColor : "transparent"
+                            gradient: !bar.noPills && !bar.edgeFlow && bar.shape === "islands" ? islandFill : null
+                            Gradient {
+                                id: islandFill
+                                GradientStop { position: 0; color: bar.groupColor }
+                                GradientStop { position: 1; color: bar.bodyColor }
+                            }
+                            border.width: !bar.noPills && bar.shape === "islands" && !bar.edgeFlow ? Theme.borderWidth : 0
                             border.color: Theme.border
                             visible: section.items.length > 0
                             clip: true
@@ -178,9 +192,10 @@ Variants {
 
                             Loader {
                                 anchors.fill: parent
-                                active: bar.edgeFlow
+                                active: bar.edgeFlow && !bar.noPills
                                 sourceComponent: PanelDrop {
                                     atBottom: bar.atBottom
+                                    fillColor: bar.bodyColor
                                     flushLeft: zone.modelData === "left" && !bar.configuredMargin && bar.widthPercent === 100
                                     flushRight: zone.modelData === "right" && !bar.configuredMargin && bar.widthPercent === 100
                                 }
@@ -220,7 +235,7 @@ Variants {
                     anchors.top: bar.atBottom ? undefined : parent.top
                     anchors.bottom: bar.atBottom ? parent.bottom : undefined
                     implicitSize: bar.hugCornerSize
-                    color: Theme.surface
+                    color: bar.bodyColor
                     corner: bar.atBottom ? RoundCorner.Corner.BottomLeft : RoundCorner.Corner.TopLeft
                 }
                 RoundCorner {
@@ -228,7 +243,7 @@ Variants {
                     anchors.top: bar.atBottom ? undefined : parent.top
                     anchors.bottom: bar.atBottom ? parent.bottom : undefined
                     implicitSize: bar.hugCornerSize
-                    color: Theme.surface
+                    color: bar.bodyColor
                     corner: bar.atBottom ? RoundCorner.Corner.BottomRight : RoundCorner.Corner.TopRight
                 }
             }
@@ -261,6 +276,7 @@ Variants {
             id: compLauncher
             TonalButton {
                 symbol: "applications"
+                quiet: !Theme.barItemPills
                 iconSize: bar.iconSize
                 implicitHeight: bar.itemHeight
                 leftPadding: Math.max(5, Math.round(bar.itemPadding * 0.8))
@@ -273,16 +289,20 @@ Variants {
         Component {
             id: compControls
             TonalButton {
-                symbol: Theme.amaterasu ? "" : "settings"
-                text: Theme.amaterasu ? "天照" : ""
+                symbol: "controls"
+                filled: true
                 iconSize: bar.iconSize
-                font.family: Theme.amaterasu ? "Noto Sans CJK JP" : Theme.fontFamily
-                font.pixelSize: bar.fontSize
-                quiet: Theme.amaterasu
                 implicitHeight: bar.itemHeight
-                leftPadding: text ? bar.itemPadding : Math.max(5, Math.round(bar.itemPadding * 0.8))
+                leftPadding: Math.max(7, bar.itemPadding)
                 rightPadding: leftPadding
-                Accessible.name: Language.text("Быстрые настройки")
+                Accessible.name: Language.text("Центр управления")
+                ToolTip.text: Language.text("Центр управления")
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: bars.settingsRequested("panel")
+                }
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
                 onClicked: bars.overlayRequested("controls", bar.modelData.name)
             }
         }
@@ -433,7 +453,7 @@ Variants {
                 }
                 background: Rectangle {
                     radius: Theme.radius.full
-                    color: screenshotButton.hovered ? Theme.accentContainer : Theme.surfaceVariant
+                    color: screenshotButton.hovered ? Theme.accentContainer : (Theme.barItemPills ? Theme.surfaceVariant : "transparent")
                 }
             }
         }

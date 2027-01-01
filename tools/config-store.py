@@ -22,12 +22,25 @@ def read(path):
     return value
 
 
+def normalize_theme(settings):
+    theme = settings.get("theme")
+    if not isinstance(theme, dict):
+        return settings
+    legacy = theme.pop("amaterasu", None)
+    profile = theme.get("visage")
+    if isinstance(legacy, dict):
+        theme["visage"] = {**legacy, **(profile if isinstance(profile, dict) else {})}
+    if theme.get("style") == "amaterasu":
+        theme["style"] = "visage"
+    return settings
+
+
 def snapshot():
     result = read(LEGACY)
     for path in sorted(MODULES.glob("*.json")):
         if path.stem in SECTIONS:
             result[path.stem] = read(path)
-    return result
+    return normalize_theme(result)
 
 
 def write(path, values):
@@ -44,6 +57,7 @@ def write(path, values):
 
 
 def save(values, sections):
+    normalize_theme(values)
     before = {}
     try:
         for section in sorted(sections):

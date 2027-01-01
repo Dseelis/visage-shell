@@ -36,12 +36,12 @@ Button {
 
     contentItem: RowLayout {
         spacing: root.itemHeight <= 22 ? 5 : 8
-        ShellIcon { visible: root.showTime && !Theme.amaterasu; name: "clock"; size: root.iconSize; color: Theme.textSecondary }
+        ShellIcon { visible: root.showTime && !Theme.visageStyle; name: "clock"; size: root.iconSize; color: Theme.textSecondary }
         Text {
             visible: root.showTime
             text: root.now.toLocaleTimeString(root.calendarLocale, "HH:mm")
             color: Theme.textPrimary
-            font.family: Theme.amaterasu ? Theme.fontMono : Theme.fontFamily
+            font.family: Theme.visageStyle ? Theme.fontMono : Theme.fontFamily
             font.pixelSize: root.fontSize
             font.weight: Font.DemiBold
         }
@@ -50,7 +50,7 @@ Button {
             visible: root.showDate
             text: root.now.toLocaleDateString(root.calendarLocale, "ddd d MMM")
             color: Theme.textSecondary
-            font.family: Theme.amaterasu ? Theme.fontMono : Theme.fontFamily
+            font.family: Theme.visageStyle ? Theme.fontMono : Theme.fontFamily
             font.pixelSize: root.dateFontSize
         }
     }
@@ -58,7 +58,7 @@ Button {
     background: Rectangle {
         radius: Theme.radius.full
         color: calendar.visible || root.hovered ? Theme.accentContainer
-            : Theme.amaterasu ? "transparent" : Theme.surfaceVariant
+            : Theme.barItemPills ? Theme.surfaceVariant : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.duration.fast } }
     }
 

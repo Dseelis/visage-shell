@@ -32,13 +32,9 @@ ColumnLayout {
     }
 
     // Card: Touchpad
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: tpCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: tpCol
@@ -118,13 +114,9 @@ ColumnLayout {
     }
 
     // Card: Keyboard repeat & NumLock
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: kbCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: kbCol

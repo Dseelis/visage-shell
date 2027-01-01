@@ -14,7 +14,18 @@ ColumnLayout {
     property var state: null
     property string error: ""
     property string selected: ""
+    readonly property bool setupBusy: job.running
     signal passwordRequested(var accessPoint)
+
+    readonly property var deviceTypes: ({
+        ethernet: "Ethernet", wifi: "Wi-Fi", loopback: "Локальный интерфейс",
+        bridge: "Сетевой мост", tunnel: "Туннель", tun: "Туннель", dummy: "Виртуальный интерфейс"
+    })
+    readonly property var deviceStates: ({
+        connected: "Подключено", disconnected: "Отключено", unavailable: "Недоступно",
+        unmanaged: "Без управления", connecting: "Подключение…", disconnecting: "Отключение…",
+        failed: "Сбой подключения", "connected (externally)": "Подключено вне NetworkManager"
+    })
 
     readonly property var wifiNetworks: {
         if (!Networking.wifiEnabled)
@@ -100,14 +111,10 @@ ColumnLayout {
     }
 
     // Network devices card (hidden in compact popup)
-    Rectangle {
+    SettingsCard {
         visible: !root.compact && (root.state?.devices ?? []).length > 0
         Layout.fillWidth: true
         implicitHeight: devicesCol.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: devicesCol
@@ -160,7 +167,8 @@ ColumnLayout {
                                 font.weight: Font.Medium
                             }
                             Text {
-                                text: devRow.modelData.type + " · " + devRow.modelData.state
+                                text: Language.text(root.deviceTypes[devRow.modelData.type] ?? devRow.modelData.type)
+                                    + " · " + Language.text(root.deviceStates[devRow.modelData.state] ?? devRow.modelData.state)
                                 color: Theme.textSecondary
                                 font.family: Theme.fontMono
                                 font.pixelSize: Theme.fontSize.xs
@@ -180,14 +188,10 @@ ColumnLayout {
     }
 
     // Wi-Fi networks card
-    Rectangle {
+    SettingsCard {
         visible: root.compact ? !Networking.wifiEnabled || root.wifiNetworks.length > 0 : true
         Layout.fillWidth: true
         implicitHeight: wifiCol.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: wifiCol
@@ -309,14 +313,10 @@ ColumnLayout {
     }
 
     // Saved profiles card
-    Rectangle {
+    SettingsCard {
         visible: root.shownProfiles.length > 0
         Layout.fillWidth: true
         implicitHeight: profilesCol.implicitHeight + Theme.spacing.md * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: profilesCol

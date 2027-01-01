@@ -44,13 +44,9 @@ ColumnLayout {
     }
 
     // Card: Font families
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: fontsCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: fontsCol
@@ -94,13 +90,9 @@ ColumnLayout {
     }
 
     // Card: Scale, surfaces, radius & motion sliders
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: slidersCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: slidersCol
@@ -110,7 +102,6 @@ ColumnLayout {
             Repeater {
                 model: [
                     { name: Language.text("Масштаб текста"), key: "typography.scale", from: 0.75, to: 1.5, step: 0.05, fallback: 1 },
-                    { name: Language.text("Непрозрачность поверхностей"), key: "visual.opacity", from: 0.75, to: 1, step: 0.05, fallback: 1 },
                     { name: Language.text("Толщина границ"), key: "visual.borderWidth", from: 0, to: 3, step: 1, fallback: 1 },
                     { name: Language.text("Скругление интерфейса"), key: "visual.radius", from: 0, to: 1.5, step: 0.1, fallback: 1 },
                     { name: Language.text("Интенсивность анимаций"), key: "motion.factor", from: 0, to: 2, step: 0.1, fallback: 1 }

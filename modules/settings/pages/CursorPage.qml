@@ -17,13 +17,9 @@ ColumnLayout {
     Component.onCompleted: job.start(["cursor-theme"])
 
     // Card: Cursor size
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: sizeCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: sizeCol
@@ -85,13 +81,9 @@ ColumnLayout {
     }
 
     // Card: Cursor theme picker
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: themesCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: themesCol

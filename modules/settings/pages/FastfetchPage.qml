@@ -19,11 +19,11 @@ ColumnLayout {
     property bool dirty: false
     property bool opened: false
     property string action: "status"
-    readonly property string amaterasuLogo: "$1  ┌──────┐\n$1  │ 天照 │\n$1  └──────┘"
+    readonly property string visageLogo: "$1  ┌────────┐\n$1  │ VISAGE │\n$1  └────────┘"
     readonly property var choices: [
         {id: "auto", label: Language.text("Логотип системы")},
         {id: "small", label: Language.text("Маленький логотип")},
-        {id: "amaterasu", label: "Amaterasu 天照"},
+        {id: "visage", label: "Visage"},
         {id: "none", label: Language.text("Без логотипа")},
         {id: "custom", label: Language.text("Из конфигурации")}
     ].concat(downloadedLogos)
@@ -77,7 +77,7 @@ ColumnLayout {
         if (downloaded >= 0) return 5 + downloaded;
         if (typeof logo === "string")
             return logo === "none" ? 3 : logo === "auto" ? 0 : 4;
-        if (logo?.source === amaterasuLogo && logo.type === "data")
+        if (logo?.source === visageLogo && logo.type === "data")
             return 2;
         if (!logo || (!logo.source && (!logo.type || logo.type === "auto")))
             return 0;
@@ -97,9 +97,9 @@ ColumnLayout {
         const id = choice.id;
         if (id === "custom")
             return;
-        const logo = id === "amaterasu" ? {type: "data", source: amaterasuLogo, color: {"1": "#E49A82"}, padding: {right: 3}}
+        const logo = id === "visage" ? {type: "data", source: visageLogo, color: {"1": "#E49A82"}, padding: {right: 3}}
             : {type: id};
-        if (id === "amaterasu") {
+        if (id === "visage") {
             const display = document.display ?? {};
             setDocument({logo: logo, display: Object.assign({}, display, {color: Object.assign({}, colorOptions(), {keys: "#E49A82"})})});
             return;
@@ -165,13 +165,9 @@ ColumnLayout {
     }
 
     // Card: Logo & key color
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: appearanceCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: appearanceCol
@@ -240,13 +236,9 @@ ColumnLayout {
     }
 
     // Card: Fastfetch modules grid
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: modsCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: modsCol

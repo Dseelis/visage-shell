@@ -13,11 +13,9 @@ ColumnLayout {
 
     property string scheduleError: ""
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: brightnessControls.implicitHeight + 32
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
 
         ColumnLayout {
             id: brightnessControls
@@ -57,11 +55,9 @@ ColumnLayout {
         }
     }
 
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: nightControls.implicitHeight + 32
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
 
         ColumnLayout {
             id: nightControls

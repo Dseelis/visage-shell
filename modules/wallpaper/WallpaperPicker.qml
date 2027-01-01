@@ -29,7 +29,7 @@ OverlayWindow {
         return images.filter(item => terms.every(part => (item.name + " " + item.path).toLowerCase().includes(part)));
     }
     readonly property var highlighted: filtered[grid.currentIndex] ?? null
-    readonly property string previewCandidate: Theme.amaterasu && Config.appearance.get("theme.amaterasu.wallpaperPreview", false)
+    readonly property string previewCandidate: Theme.visageStyle && Config.appearance.get("theme.visage.wallpaperPreview", false)
         ? highlighted?.path ?? "" : ""
     readonly property string assignment: Config.wallpaperSelection(target, outputName, workspace)
 
@@ -78,14 +78,10 @@ OverlayWindow {
         }
     }
 
-    Rectangle {
+    ShellSurface {
         id: dialog
         width: Math.min(1100, (root.screen?.width ?? 1160) - 40)
         height: Math.min(650, (root.screen?.height ?? 720) - 46)
-        radius: Theme.radius.lg
-        color: Theme.surface
-        border.color: Theme.border
-        border.width: Theme.borderWidth
 
         ColumnLayout {
             anchors.fill: parent

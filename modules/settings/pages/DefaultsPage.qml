@@ -70,13 +70,9 @@ ColumnLayout {
     }
 
     // Card: Category selector
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: pickerCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: pickerCol
@@ -139,13 +135,9 @@ ColumnLayout {
     }
 
     // Card: Applications list with icons
-    Rectangle {
+    SettingsCard {
         Layout.fillWidth: true
         implicitHeight: appsCol.implicitHeight + Theme.spacing.lg * 2
-        radius: Theme.radius.lg
-        color: Theme.surfaceVariant
-        border.width: Theme.borderWidth
-        border.color: Theme.borderSubtle
 
         ColumnLayout {
             id: appsCol

@@ -25,7 +25,7 @@ SDDM_URL = "https://codeload.github.com/sddm/sddm/tar.gz/refs/tags/v0.21.0"
 MAX_ARCHIVE = 16 * 1024 * 1024
 
 CATALOG = {
-    "amaterasu": ("fastfetch", "Amaterasu 天照", "Киноварный акцент и японский знак вместо логотипа дистрибутива.", "#e49a82", ""),
+    "visage": ("fastfetch", "Visage", "Киноварный акцент и логотип Visage вместо логотипа дистрибутива.", "#e49a82", ""),
     "neofetch": ("fastfetch", "Neofetch", "Классическая раскладка Neofetch.", "#8ab4f8", ""),
     "paleofetch": ("fastfetch", "Paleofetch", "Компактные блоки с данными о системе, батарее и железе.", "#a4c984", ""),
     "screenfetch": ("fastfetch", "Screenfetch", "Терминальный профиль с данными об окружении и диске.", "#a697ed", ""),
@@ -115,7 +115,7 @@ def download(key):
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     if CATALOG[key][0] == "fastfetch":
-        local = ROOT / "assets/store/amaterasu.jsonc" if key == "amaterasu" else SYSTEM_PRESETS / (key + ".jsonc")
+        local = ROOT / "assets/store/visage.jsonc" if key == "visage" else SYSTEM_PRESETS / (key + ".jsonc")
         source = local.read_text() if local.is_file() else fetch(FASTFETCH_URL + key + ".jsonc", 128 * 1024).decode()
         FASTFETCH["parse_jsonc"](source)
         FASTFETCH["DESKTOP"]["atomic_write"](target, source)
